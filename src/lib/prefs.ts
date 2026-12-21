@@ -1,0 +1,26 @@
+// Petites préférences gardées sur le téléphone (pas besoin de les synchroniser)
+const KEY = 'secret-prefs'
+
+interface Prefs {
+  lastCategory?: string
+  lastMethod?: string
+  lastBackup?: string
+  /** Le dernier nom connecté sur cet appareil, pour pré-remplir la connexion */
+  lastName?: string
+}
+
+export function getPrefs(): Prefs {
+  try {
+    return JSON.parse(localStorage.getItem(KEY) || '{}') as Prefs
+  } catch {
+    return {}
+  }
+}
+
+export function setPrefs(patch: Partial<Prefs>) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...getPrefs(), ...patch }))
+  } catch {
+    // stockage indisponible : on s'en passe
+  }
+}

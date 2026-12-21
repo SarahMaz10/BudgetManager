@@ -1,0 +1,30 @@
+{
+  "name": "secret-budget",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Secret : appli de budget personnel (PWA iPhone) avec Supabase",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview",
+    "icons": "node scripts/icons.mjs",
+    "demo": "tsc -p . && vite build --mode demo && node scripts/demo-page.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-pwa": "^1.3.0"
+  }
+}
