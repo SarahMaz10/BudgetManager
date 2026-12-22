@@ -26,8 +26,12 @@ export function IncomeSourceChips({ present, onAdd }: { present: string[]; onAdd
   )
 }
 
-export function IncomesSheet() {
-  const period = useData(s => currentPeriod(s.periods))
+export function IncomesSheet({ incomeId }: { incomeId?: string }) {
+  // Depuis l'historique, on ouvre le mois du revenu touché
+  const period = useData(s => {
+    const income = incomeId ? s.incomes.find(i => i.id === incomeId) : undefined
+    return income ? (s.periods.find(p => p.id === income.period_id) ?? null) : currentPeriod(s.periods)
+  })
   if (!period) {
     return (
       <Sheet title="Revenus du mois" onClose={closeSheet}>
@@ -35,19 +39,20 @@ export function IncomesSheet() {
       </Sheet>
     )
   }
-  return <IncomesForm period={period} />
+  return <IncomesForm period={period} incomeId={incomeId} />
 }
 
-function IncomesForm({ period }: { period: Period }) {
+function IncomesForm({ period, incomeId }: { period: Period; incomeId?: string }) {
   const s = useData()
   const sum = summary(s, period)
   const list = incomesOf(s, period.id)
 
   // null : rien en cours ; 'new' : nouvelle source ; sinon l'id de la source modifiée
-  const [editing, setEditing] = useState<string | null>(null)
-  const [label, setLabel] = useState('')
-  const [amount, setAmount] = useState('')
-  const [date, setDate] = useState(todayISO())
+  const start = list.find(i => i.id === incomeId)
+  const [editing, setEditing] = useState<string | null>(start?.id ?? null)
+  const [label, setLabel] = useState(start?.label ?? '')
+  const [amount, setAmount] = useState(toInput(start?.amount))
+  const [date, setDate] = useState(start?.received_on ?? todayISO())
   const [busy, setBusy] = useState(false)
 
   const cents = parseEuros(amount) ?? 0

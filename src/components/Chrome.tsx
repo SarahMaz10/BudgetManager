@@ -5,7 +5,7 @@ import { currentPeriod } from '../lib/selectors'
 
 const TABS: { id: Tab; label: string; Icon: typeof House }[] = [
   { id: 'home', label: 'Accueil', Icon: House },
-  { id: 'expenses', label: 'Dépenses', Icon: ReceiptText },
+  { id: 'expenses', label: 'Historique', Icon: ReceiptText },
   { id: 'savings', label: 'Épargne', Icon: PiggyBank },
   { id: 'more', label: 'Plus', Icon: Ellipsis },
 ]

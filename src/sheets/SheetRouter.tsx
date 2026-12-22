@@ -16,7 +16,7 @@ export function SheetRouter({ sheet }: { sheet: Sheet }) {
     case 'move': return <MoveSheet fromId={sheet.fromId} toId={sheet.toId} />
     case 'addBudget': return <AddBudgetSheet />
     case 'newMonth': return <NewMonthSheet />
-    case 'incomes': return <IncomesSheet />
+    case 'incomes': return <IncomesSheet incomeId={sheet.incomeId} />
     case 'goal': return <GoalSheet goalId={sheet.goalId} />
     case 'categories': return <CategoriesSheet />
     case 'category': return <CategorySheet categoryId={sheet.categoryId} />

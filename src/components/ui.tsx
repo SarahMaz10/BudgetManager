@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { Banknote, CalendarClock, CreditCard, Landmark, Smartphone } from 'lucide-react'
 import { cleanAmount } from '../lib/format'
 import { EMOJIS } from '../lib/defaults'
 
@@ -186,4 +187,39 @@ export function RowToggle({ label, hint, checked, onChange }: { label: string; h
       <Toggle checked={checked} onChange={onChange} label={label} />
     </div>
   )
+}
+
+const eurParts = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+
+/** Montant avec les centimes en plus petit : −29,00 € */
+export function Amount({ cents, sign = '', tone }: { cents: number; sign?: '+' | '−' | ''; tone?: 'in' | 'out' | 'move' }) {
+  let main = ''
+  let decimals = ''
+  for (const p of eurParts.formatToParts(Math.abs(cents) / 100)) {
+    if (p.type === 'integer' || p.type === 'group') main += p.value
+    else if (p.type === 'decimal' || p.type === 'fraction') decimals += p.value
+  }
+  return (
+    <span className={`amount${tone ? ` is-${tone}` : ''}`}>
+      {sign}
+      {main}
+      <small>{decimals}</small>
+      {' €'}
+    </span>
+  )
+}
+
+const METHOD_ICONS: Record<string, typeof CreditCard> = {
+  Carte: CreditCard,
+  'Apple Pay': Smartphone,
+  Espèces: Banknote,
+  Virement: Landmark,
+  Prélèvement: CalendarClock,
+}
+
+/** Petite icône du moyen de paiement */
+export function MethodIcon({ method }: { method: string | null }) {
+  if (!method) return null
+  const Icon = METHOD_ICONS[method] ?? CreditCard
+  return <Icon size={14} strokeWidth={2.2} aria-hidden="true" />
 }

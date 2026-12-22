@@ -64,3 +64,26 @@ export function monthsUntil(iso: string) {
   const d = fromISO(iso)
   return Math.max(1, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth())
 }
+
+/** Décale une date ISO de n jours */
+export function addDays(iso: string, n: number) {
+  const d = fromISO(iso)
+  d.setDate(d.getDate() + n)
+  return toISO(d)
+}
+
+/** Le lundi de la semaine d'une date */
+export const weekStart = (iso: string) => addDays(iso, -((fromISO(iso).getDay() + 6) % 7))
+
+/** "Aujourd’hui", "Hier", "Lundi 21 décembre" (avec l'année si ce n'est pas l'année en cours) */
+export function dayTitle(iso: string) {
+  const today = todayISO()
+  if (iso === today) return 'Aujourd’hui'
+  if (iso === addDays(today, -1)) return 'Hier'
+  const d = fromISO(iso)
+  const year = d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric'
+  return capitalize(d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year }))
+}
+
+/** "Décembre 2026" */
+export const monthTitle = (iso: string) => capitalize(monthYear(iso))

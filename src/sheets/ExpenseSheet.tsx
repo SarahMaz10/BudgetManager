@@ -37,10 +37,12 @@ function ExpenseForm({ period, editing, preset }: { period: Period; editing?: Ex
 
   const [amount, setAmount] = useState(toInput(editing?.amount ?? preset?.amount))
   const [budgetId, setBudgetId] = useState(firstBudget)
-  const [date, setDate] = useState(editing?.spent_on ?? todayISO())
+  const [date, setDate] = useState(editing?.spent_on ?? preset?.date ?? todayISO())
   const [note, setNote] = useState(editing?.note ?? preset?.note ?? '')
   const [method, setMethod] = useState(editing?.payment_method ?? preset?.method ?? prefs.lastMethod ?? 'Carte')
-  const [details, setDetails] = useState(Boolean(editing && (editing.note || editing.refund_amount || editing.spent_on !== todayISO())))
+  const [details, setDetails] = useState(
+    Boolean(editing && (editing.note || editing.refund_amount || editing.spent_on !== todayISO())) || date !== todayISO(),
+  )
   const [refundOn, setRefundOn] = useState(Boolean(editing?.refund_amount))
   const [refundAmount, setRefundAmount] = useState(toInput(editing?.refund_amount))
   const [refundFrom, setRefundFrom] = useState(editing?.refund_from ?? '')

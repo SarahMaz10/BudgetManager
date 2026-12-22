@@ -5,6 +5,7 @@ export interface ExpensePreset {
   budgetId?: string
   note?: string
   method?: string | null
+  date?: string
 }
 
 export type Sheet =
@@ -13,7 +14,7 @@ export type Sheet =
   | { type: 'move'; fromId?: string; toId?: string }
   | { type: 'addBudget' }
   | { type: 'newMonth' }
-  | { type: 'incomes' }
+  | { type: 'incomes'; incomeId?: string }
   | { type: 'goal'; goalId?: string }
   | { type: 'categories' }
   | { type: 'category'; categoryId?: string }
