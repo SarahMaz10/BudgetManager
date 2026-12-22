@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { auth, authMessage } from './auth'
 import { resetData } from './store'
 import { setPrefs } from './prefs'
+import { useUi } from './ui'
 import type { Account } from './account'
 
 interface SessionState {
@@ -40,6 +41,8 @@ export function updateAccount(patch: Partial<Account>) {
 /** Le compte n'est plus relié à cet appareil (déconnecté ailleurs) */
 export function signedOutHere() {
   resetData()
+  // Le prochain compte connecté repart de l'accueil, sans panneau ouvert
+  useUi.setState({ tab: 'home', stack: [] })
   useSession.setState({ account: null, locked: true })
 }
 
