@@ -3,7 +3,8 @@ import { DEMO_KEY } from './demo'
 
 const env = import.meta.env
 
-const url = env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL
+// Accepte aussi l'URL copiée avec /rest/v1/ à la fin
+const url = (env.VITE_SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/(\/rest\/v1)?\/*$/, '')
 const key =
   env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   env.VITE_SUPABASE_ANON_KEY ||
