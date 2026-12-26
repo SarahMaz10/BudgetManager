@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ChevronDown, TriangleExclamationPoint } from 'lucide-react'
 import { Sheet } from '../components/Sheet'
 import { Chips, ConfirmButton, MoneyInput, RowToggle, Tiles, type TileItem } from '../components/ui'
-import { deleteRow, insertRow, moveBudget, updateRow, useData } from '../lib/store'
+import { insertRow, moveBudget, updateRow, useData } from '../lib/store'
+import { deleteExpense, linkTodo } from '../lib/actions'
 import { attempt, closeSheet, toast, type ExpensePreset } from '../lib/ui'
 import { currentPeriod, leftOf, net, summary, UNALLOCATED } from '../lib/selectors'
 import { dayMonth, euros, eurosShort, parseEuros, toInput, todayISO } from '../lib/format'
@@ -46,7 +47,7 @@ function ExpenseForm({ period, editing, preset }: { period: Period; editing?: Ex
   const [refundOn, setRefundOn] = useState(Boolean(editing?.refund_amount))
   const [refundAmount, setRefundAmount] = useState(toInput(editing?.refund_amount))
   const [refundFrom, setRefundFrom] = useState(editing?.refund_from ?? '')
-  const [step, setStep] = useState<'form' | 'over'>('form')
+  const [step, setStep] = useState<'form' | 'over'>(preset?.over ? 'over' : 'form')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -91,9 +92,10 @@ function ExpenseForm({ period, editing, preset }: { period: Period; editing?: Ex
         toast('Dépense modifiée')
       } else {
         const created = await insertRow('expenses', row)
+        if (preset?.todoId) await linkTodo(preset.todoId, created.id)
         setPrefs({ lastCategory: budget.category_id ?? undefined, lastMethod: method })
         toast(`${euros(cents)} · ${budget.emoji} ${budget.name}`, {
-          undo: () => void attempt(() => deleteRow('expenses', created.id)),
+          undo: () => void attempt(() => deleteExpense(created.id)),
         })
       }
     })
@@ -115,7 +117,7 @@ function ExpenseForm({ period, editing, preset }: { period: Period; editing?: Ex
 
   async function remove() {
     if (!editing) return
-    const ok = await attempt(() => deleteRow('expenses', editing.id))
+    const ok = await attempt(() => deleteExpense(editing.id))
     if (ok) {
       toast('Dépense supprimée')
       closeSheet()

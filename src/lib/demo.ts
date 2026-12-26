@@ -116,7 +116,7 @@ function defaults(table: Table): Raw {
     case 'recurring': return { payment_method: null, active: true }
     case 'shortcuts': return { emoji: '⚡', payment_method: null, position: 0 }
     case 'transfers': return {}
-    case 'todos': return { done: false, position: 0 }
+    case 'todos': return { done: false, position: 0, budget_id: null, expense_id: null }
   }
 }
 
@@ -135,7 +135,11 @@ function cascade(db: DemoDb, table: Table, id: string) {
       break
     case 'budgets':
       keep('expenses', r => r.budget_id !== id)
+      keep('todos', r => r.budget_id !== id)
       keep('transfers', r => r.from_budget !== id && r.to_budget !== id)
+      break
+    case 'expenses':
+      nullify('todos', 'expense_id')
       break
     case 'categories':
       nullify('budgets', 'category_id')

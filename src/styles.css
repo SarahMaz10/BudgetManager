@@ -323,6 +323,7 @@ svg { flex: none; }
 .cat-emoji { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 11px; background: var(--card-hi); font-size: 20px; }
 .cat-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; text-align: left; }
 .cat-note { display: -webkit-box; white-space: pre-line; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: -2px; font-size: 13.5px; font-style: italic; line-height: 1.35; text-align: left; overflow-wrap: anywhere; color: var(--muted); }
+.cat-todo { display: flex; align-items: center; gap: 6px; margin-top: -2px; font-size: 13px; font-weight: 600; color: var(--blue-soft); }
 .cat-left { font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--green); font-variant-numeric: tabular-nums; }
 .cat-left.is-warn { color: var(--warn); }
 .cat-left.is-over { color: var(--over); }
@@ -780,34 +781,30 @@ button.list-row:active:not(:disabled), .row-hit:active { background: var(--card-
 .check { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; border: 1.5px solid var(--line-strong); color: var(--gold-ink); }
 .check.on { background: var(--gold); border-color: var(--gold); }
 
-/* ---------- À faire ---------- */
+/* ---------- À faire, dans une catégorie ---------- */
 
+.todos { display: flex; flex-direction: column; gap: 10px; }
+.todo-box { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .todo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; }
-.todos > .todo { padding: 2px 14px 2px 4px; }
-.todos > .todo + .todo { border-top: 1px solid var(--line); }
-.list-row:has(> .todo) { min-height: 52px; padding: 2px 14px 2px 4px; }
+.todos .list-row { min-height: 52px; padding: 2px 14px 2px 4px; }
 .tick { width: 48px; height: 48px; flex: none; display: grid; place-items: center; }
 .tick > span { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--mark-dim); color: transparent; transition: background 0.18s, border-color 0.18s, color 0.18s; }
 .tick:active > span { transform: scale(0.88); }
+.tick.is-asking > span { border-color: var(--gold); }
 .tick.on > span { background: var(--green); border-color: var(--green); color: #04231A; animation: tick 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
 @keyframes tick { 0% { transform: scale(0.7); } 60% { transform: scale(1.16); } 100% { transform: scale(1); } }
 .todo-text { flex: 1; min-width: 0; min-height: 48px; padding: 12px 0; font-size: 15.5px; font-weight: 500; line-height: 1.35; text-align: left; overflow-wrap: anywhere; transition: color 0.2s; }
-.todos .todo-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; padding: 0; margin: 12px 0; min-height: 0; }
 .todo.is-done .todo-text { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--mark-dim); }
+.todo-amount { flex: none; padding-left: 8px; font-size: 15px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--minus); }
 .todo.is-editing { gap: 8px; padding: 6px 0 6px 8px; }
 .todo-trash { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; background: rgba(255, 104, 120, 0.12); color: var(--over); }
-.todo-more { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 0 14px 0 18px; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; color: var(--muted); }
-.todo-more:first-child { border-top: 0; }
-.todo-add { position: sticky; top: 0; z-index: 3; display: flex; gap: 8px; }
+.todo-ask { display: flex; flex-direction: column; gap: 10px; padding: 0 0 12px 10px; }
+.todo-ask .label { margin: 0; }
+.todo-ask-links { display: flex; justify-content: space-between; gap: 12px; }
+.link-btn.is-muted { color: var(--muted); }
+.todo-add { display: flex; gap: 8px; }
 .todo-plus { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: 13px; background: var(--gold); color: var(--gold-ink); transition: opacity 0.15s; }
 .todo-plus:disabled { opacity: 0.35; }
-.todo-progress { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft); }
-.todo-track { height: 6px; overflow: hidden; border-radius: 999px; background: var(--track); }
-.todo-track > div { height: 100%; border-radius: inherit; background: var(--green); transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.todo-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 28px 0 20px; text-align: center; font-weight: 600; }
-.todo-empty > span { font-size: 40px; }
-.todo-empty > p { margin: 0; }
-.todo-empty > .hint { font-weight: 400; }
 
 /* ---------- Dépenses ---------- */
 

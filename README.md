@@ -12,7 +12,7 @@ Ton budget du mois, rien qu’à toi. Une appli à installer sur l’écran d’
 - **L’ordre des catégories se change en les glissant** : pour le mois en cours avec « Ordre » sur l’accueil, pour les prochains mois dans Plus → Catégories de base.
 - Dépenses récurrentes ajoutées automatiquement, raccourcis en un tap, remboursements à suivre.
 - **Un onglet Graphiques** : la répartition par catégorie, le rythme des dépenses jour après jour (comparé au mois d’avant) et l’évolution mois par mois, au total ou pour une seule catégorie.
-- **Une liste de choses à faire**, facultative : on note, on coche quand on veut, et on peut la masquer de l’accueil.
+- **Une liste à faire dans chaque catégorie**, facultative : quand on coche une ligne, l’appli demande combien on a dépensé et l’ajoute aux dépenses de la catégorie.
 - Historique des mois passés, export Excel et sauvegarde.
 - **Connexion avec ton nom et un code à 4–6 chiffres**, sans email. Face ID se lance tout seul quand tu n’as pas utilisé l’appli depuis 30 minutes (délai réglable) ; sinon, tu tapes ton code.
 - Plusieurs comptes possibles sur la même appli : chacun ne voit que ses données.

@@ -195,15 +195,21 @@ create table if not exists public.transfers (
   created_at timestamptz not null default now()
 );
 
--- Liste de choses à faire, sans lien avec le budget
+-- Liste facultative dans une catégorie du mois ; cocher une ligne crée une dépense (expense_id)
 create table if not exists public.todos (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default public.current_account() references public.accounts on delete cascade,
   name text not null,
   done boolean not null default false,
   position int not null default 0,
+  budget_id uuid references public.budgets on delete cascade,
+  expense_id uuid references public.expenses on delete set null,
   created_at timestamptz not null default now()
 );
+
+-- Mise à jour depuis la v1.7, où la liste n'était pas rattachée à une catégorie
+alter table public.todos add column if not exists budget_id uuid references public.budgets on delete cascade;
+alter table public.todos add column if not exists expense_id uuid references public.expenses on delete set null;
 
 create index if not exists incomes_period_idx on public.incomes (period_id);
 create index if not exists budgets_period_idx on public.budgets (period_id);
@@ -211,6 +217,8 @@ create index if not exists expenses_period_idx on public.expenses (period_id);
 create index if not exists expenses_budget_idx on public.expenses (budget_id);
 create index if not exists goal_moves_goal_idx on public.goal_moves (goal_id);
 create index if not exists transfers_period_idx on public.transfers (period_id);
+create index if not exists todos_budget_idx on public.todos (budget_id);
+create index if not exists todos_expense_idx on public.todos (expense_id);
 create index if not exists devices_account_idx on public.devices (account_id);
 
 -- ===== Sécurité =====

@@ -122,6 +122,10 @@ export interface Todo {
   name: string
   done: boolean
   position: number
+  /** La catégorie du mois ; vide pour les lignes d'avant la v1.8 */
+  budget_id?: string | null
+  /** La dépense créée en cochant la ligne */
+  expense_id?: string | null
   created_at: string
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  Bell, ChevronRight, DatabaseBackup, FileSpreadsheet, HandCoins, KeyRound, ListChecks, LockKeyhole, LogOut, Repeat, RotateCcw, ScanFace, ShieldCheck, Tags, UserRound, Zap,
+  Bell, ChevronRight, DatabaseBackup, FileSpreadsheet, HandCoins, KeyRound, LockKeyhole, LogOut, Repeat, RotateCcw, ScanFace, ShieldCheck, Tags, UserRound, Zap,
 } from 'lucide-react'
 import { MoneyInput, Toggle } from '../components/ui'
 import { saveSettings, useData } from '../lib/store'
@@ -28,7 +28,6 @@ export function More() {
   }, [])
 
   const pending = pendingRefunds(s)
-  const todo = s.todos.filter(t => !t.done).length
 
   async function saveThreshold() {
     const cents = parseEuros(threshold) ?? 0
@@ -96,7 +95,6 @@ export function More() {
         <NavRow icon={<Repeat size={18} />} label="Dépenses récurrentes" value={String(s.recurring.filter(r => r.active).length)} onClick={() => openSheet({ type: 'recurringList' })} />
         <NavRow icon={<Zap size={18} />} label="Raccourcis" value={String(s.shortcuts.length)} onClick={() => openSheet({ type: 'shortcutList' })} />
         <NavRow icon={<HandCoins size={18} />} label="Remboursements" value={pending.length ? `${pending.length} en attente` : ''} onClick={() => openSheet({ type: 'refunds' })} />
-        <NavRow icon={<ListChecks size={18} />} label="À faire" value={todo ? String(todo) : ''} onClick={() => openSheet({ type: 'todos' })} />
       </section>
 
       <section className="group">
@@ -161,7 +159,7 @@ export function More() {
         )}
       </section>
 
-      <p className="footer-note">Secret · v1.7</p>
+      <p className="footer-note">Secret · v1.8</p>
     </>
   )
 }

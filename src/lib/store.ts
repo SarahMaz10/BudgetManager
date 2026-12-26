@@ -160,7 +160,12 @@ export async function deleteRow(table: Table, id: string) {
       case 'budgets':
         n.budgets = s.budgets.filter(b => b.id !== id)
         n.expenses = s.expenses.filter(e => e.budget_id !== id)
+        n.todos = s.todos.filter(t => t.budget_id !== id)
         n.transfers = s.transfers.filter(t => t.from_budget !== id && t.to_budget !== id)
+        break
+      case 'expenses':
+        n.expenses = s.expenses.filter(e => e.id !== id)
+        n.todos = s.todos.map(t => (t.expense_id === id ? { ...t, expense_id: null } : t))
         break
       case 'categories':
         n.categories = s.categories.filter(c => c.id !== id)

@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { getPrefs, setPrefs } from './prefs'
 
 export interface ExpensePreset {
   amount?: number
@@ -7,6 +6,10 @@ export interface ExpensePreset {
   note?: string
   method?: string | null
   date?: string
+  /** La ligne « à faire » à cocher une fois la dépense enregistrée */
+  todoId?: string
+  /** Ouvre directement sur « Ça dépasse » */
+  over?: boolean
 }
 
 export type Sheet =
@@ -24,7 +27,6 @@ export type Sheet =
   | { type: 'shortcutList' }
   | { type: 'shortcut'; shortcutId?: string }
   | { type: 'refunds' }
-  | { type: 'todos'; add?: boolean }
   | { type: 'changePin' }
   | { type: 'recoveryCode' }
 
@@ -41,17 +43,9 @@ interface UiState {
   tab: Tab
   stack: Sheet[]
   toast: Toast | null
-  todosOnHome: boolean
 }
 
-export const useUi = create<UiState>(() => ({
-  tab: 'home', stack: [], toast: null, todosOnHome: getPrefs().todosOnHome ?? true,
-}))
-
-export function showTodosOnHome(todosOnHome: boolean) {
-  setPrefs({ todosOnHome })
-  useUi.setState({ todosOnHome })
-}
+export const useUi = create<UiState>(() => ({ tab: 'home', stack: [], toast: null }))
 
 export const setTab = (tab: Tab) => {
   useUi.setState({ tab })

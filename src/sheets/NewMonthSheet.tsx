@@ -107,6 +107,7 @@ export function NewMonthSheet() {
     if (!incomeCents || unnamedIncome) return setStep(1)
     setBusy(true)
     const finalLabel = label.trim() || defaultLabel(start)
+    let todosMoved = true
     const ok = await attempt(async () => {
       // 1. Clôture du mois en cours
       if (current) await updateRow('periods', current.id, { closed_at: new Date().toISOString() })
@@ -154,11 +155,19 @@ export function NewMonthSheet() {
               : []
           }),
       )
+
+      // 5. Ce qui restait à faire suit sa catégorie. Un échec ici n'annule pas le mois, déjà créé
+      const moves = lastBudgets.flatMap(old => {
+        const next = old.category_id ? budgets.find(b => b.category_id === old.category_id) : undefined
+        return next ? s.todos.filter(t => t.budget_id === old.id && !t.done).map(t => updateRow('todos', t.id, { budget_id: next.id })) : []
+      })
+      todosMoved = (await Promise.allSettled(moves)).every(r => r.status === 'fulfilled')
     })
     setBusy(false)
     if (ok) {
       closeAllSheets()
-      toast(`C’est parti pour ${finalLabel} !`)
+      if (todosMoved) toast(`C’est parti pour ${finalLabel} !`)
+      else toast('Mois créé, mais des choses à faire sont restées dans l’ancien.', { kind: 'error' })
     }
   }
 

@@ -1,10 +1,9 @@
-import { ArrowLeftRight, ArrowUpDown, CalendarPlus, ChevronRight, HandCoins, Plus, TriangleExclamationPoint, Wallet } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpDown, CalendarPlus, ChevronRight, HandCoins, ListChecks, Plus, TriangleExclamationPoint, Wallet } from 'lucide-react'
 import { Bar } from '../components/Bar'
 import { Logo } from '../components/Logo'
-import { HomeTodos } from '../components/Todos'
 import { insertRow, deleteRow, useData } from '../lib/store'
 import { useSession } from '../lib/session'
-import { attempt, openSheet, toast, useUi } from '../lib/ui'
+import { attempt, openSheet, toast } from '../lib/ui'
 import { byPosition, currentPeriod, leftOf, pendingRefunds, summary, UNALLOCATED } from '../lib/selectors'
 import { dayLong, euros, eurosShort, todayISO } from '../lib/format'
 import type { Budget, Shortcut } from '../lib/types'
@@ -13,7 +12,6 @@ export function Home() {
   const s = useData()
   const period = currentPeriod(s.periods)
   const name = useSession(st => st.account?.name)
-  const todosOnHome = useUi(u => u.todosOnHome)
 
   if (!period) {
     return (
@@ -148,8 +146,6 @@ export function Home() {
         </button>
       )}
 
-      {todosOnHome && <HomeTodos />}
-
       <section className="block">
         <div className="block-head">
           <h2 className="block-title">Catégories</h2>
@@ -179,6 +175,7 @@ export function Home() {
 
 function CategoryRow({ budget: b, spent }: { budget: Budget; spent: number }) {
   const left = b.amount - spent
+  const todo = useData(s => s.todos.filter(t => t.budget_id === b.id && !t.done).length)
   const state = left < 0 ? 'over' : b.amount > 0 && spent / b.amount >= 0.85 ? 'warn' : 'ok'
   return (
     <button type="button" className="cat" onClick={() => openSheet({ type: 'budget', budgetId: b.id })}>
@@ -190,6 +187,7 @@ function CategoryRow({ budget: b, spent }: { budget: Budget; spent: number }) {
         </span>
       </span>
       {b.note && <span className="cat-note">{b.note}</span>}
+      {todo > 0 && <span className="cat-todo"><ListChecks size={15} /> {todo} à faire</span>}
       <Bar spent={spent} total={b.amount} />
     </button>
   )

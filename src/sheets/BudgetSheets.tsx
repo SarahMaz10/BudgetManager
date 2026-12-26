@@ -4,6 +4,7 @@ import { Sheet } from '../components/Sheet'
 import { Bar } from '../components/Bar'
 import { ExpenseRow } from '../components/ExpenseRow'
 import { SortableList } from '../components/SortableList'
+import { CategoryTodos } from '../components/Todos'
 import { ConfirmButton, MoneyInput, NameWithEmoji, RowToggle, Tiles, type TileItem } from '../components/ui'
 import { deleteRow, insertRow, moveBudget, saveOrder, updateRow, useData } from '../lib/store'
 import { attempt, closeSheet, openSheet, toast } from '../lib/ui'
@@ -149,6 +150,8 @@ function BudgetDetail({ budget: b }: { budget: Budget }) {
         </div>
       </div>
       <Bar spent={spent} total={b.amount} />
+
+      <CategoryTodos budget={b} left={left} locked={!isCurrent} />
 
       {isCurrent && sum && (
         <>
