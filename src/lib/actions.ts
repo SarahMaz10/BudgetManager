@@ -3,7 +3,7 @@ import { deleteRow, insertRow, moveBudget, useData } from './store'
 import { attempt, openSheet, toast } from './ui'
 import { currentPeriod, leftOf, summary } from './selectors'
 import { euros, todayISO } from './format'
-import type { Expense, GoalMove, Income, NewRow, Rows, Table, Transfer } from './types'
+import type { Expense, GoalMove, Income, NewRow, Rows, Table, Todo, Transfer } from './types'
 
 /** Supprime une ligne, avec "Annuler" dans le message pour la recréer */
 async function removeWithUndo<T extends Table>(table: T, row: Rows[T], text: string) {
@@ -17,6 +17,7 @@ async function removeWithUndo<T extends Table>(table: T, row: Rows[T], text: str
 
 export const removeExpense = (e: Expense) => removeWithUndo('expenses', e, `Dépense de ${euros(e.amount)} supprimée`)
 export const removeIncome = (i: Income) => removeWithUndo('incomes', i, `${i.label} retiré`)
+export const removeTodo = (t: Todo) => removeWithUndo('todos', t, `« ${t.name} » supprimée`)
 export const removeGoalMove = (m: GoalMove) => removeWithUndo('goal_moves', m, 'Mouvement d’épargne supprimé')
 
 /**

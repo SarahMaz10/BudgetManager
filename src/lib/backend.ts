@@ -21,6 +21,8 @@ const supabaseBackend: Backend = {
     const size = 1000
     for (let from = 0; ; from += size) {
       const { data, error } = await supabase.from(table).select('*').order('created_at').range(from, from + size - 1)
+      // Base pas encore mise à jour (schema.sql) : l'appli marche quand même, sans la liste
+      if (table === 'todos' && (error?.code === 'PGRST205' || error?.code === '42P01')) return []
       if (error) throw error
       out.push(...(data as Raw[]))
       if (data.length < size) return out

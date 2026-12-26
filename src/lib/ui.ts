@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { getPrefs, setPrefs } from './prefs'
 
 export interface ExpensePreset {
   amount?: number
@@ -23,6 +24,7 @@ export type Sheet =
   | { type: 'shortcutList' }
   | { type: 'shortcut'; shortcutId?: string }
   | { type: 'refunds' }
+  | { type: 'todos'; add?: boolean }
   | { type: 'changePin' }
   | { type: 'recoveryCode' }
 
@@ -39,9 +41,17 @@ interface UiState {
   tab: Tab
   stack: Sheet[]
   toast: Toast | null
+  todosOnHome: boolean
 }
 
-export const useUi = create<UiState>(() => ({ tab: 'home', stack: [], toast: null }))
+export const useUi = create<UiState>(() => ({
+  tab: 'home', stack: [], toast: null, todosOnHome: getPrefs().todosOnHome ?? true,
+}))
+
+export function showTodosOnHome(todosOnHome: boolean) {
+  setPrefs({ todosOnHome })
+  useUi.setState({ todosOnHome })
+}
 
 export const setTab = (tab: Tab) => {
   useUi.setState({ tab })
@@ -69,8 +79,8 @@ export const dismissToast = () => useUi.setState({ toast: null })
 function errorText(e: unknown) {
   const msg = (e as { message?: string })?.message ?? ''
   if (/fetch|network|load failed/i.test(msg)) return 'Pas de connexion. Réessaie dans un instant.'
-  // Une colonne récente manque dans la base
-  if (/schema cache/i.test(msg)) return 'Ta base Supabase doit être mise à jour : relance schema.sql.'
+  // Une table ou une colonne récente manque dans la base
+  if (/schema cache|relation .* does not exist/i.test(msg)) return 'Ta base Supabase doit être mise à jour : relance schema.sql.'
   return msg ? `Ça n’a pas marché : ${msg}` : 'Ça n’a pas marché. Réessaie.'
 }
 

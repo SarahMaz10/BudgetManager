@@ -195,6 +195,16 @@ create table if not exists public.transfers (
   created_at timestamptz not null default now()
 );
 
+-- Liste de choses à faire, sans lien avec le budget
+create table if not exists public.todos (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default public.current_account() references public.accounts on delete cascade,
+  name text not null,
+  done boolean not null default false,
+  position int not null default 0,
+  created_at timestamptz not null default now()
+);
+
 create index if not exists incomes_period_idx on public.incomes (period_id);
 create index if not exists budgets_period_idx on public.budgets (period_id);
 create index if not exists expenses_period_idx on public.expenses (period_id);
@@ -209,7 +219,7 @@ create index if not exists devices_account_idx on public.devices (account_id);
 do $$
 declare t text;
 begin
-  foreach t in array array['settings','categories','periods','incomes','budgets','goals','recurring','expenses','shortcuts','goal_moves','transfers'] loop
+  foreach t in array array['settings','categories','periods','incomes','budgets','goals','recurring','expenses','shortcuts','goal_moves','transfers','todos'] loop
     execute format('alter table public.%I drop constraint if exists %I', t, t || '_user_id_fkey');
     execute format(
       'alter table public.%I add constraint %I foreign key (user_id) references public.accounts (id) on delete cascade not valid',

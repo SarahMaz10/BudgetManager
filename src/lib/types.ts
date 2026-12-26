@@ -117,6 +117,14 @@ export interface Transfer {
   created_at: string
 }
 
+export interface Todo {
+  id: string
+  name: string
+  done: boolean
+  position: number
+  created_at: string
+}
+
 export interface Rows {
   categories: Category
   periods: Period
@@ -128,6 +136,7 @@ export interface Rows {
   recurring: Recurring
   shortcuts: Shortcut
   transfers: Transfer
+  todos: Todo
 }
 
 export type Table = keyof Rows

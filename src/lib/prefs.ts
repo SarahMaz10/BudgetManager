@@ -9,6 +9,8 @@ interface Prefs {
   lastName?: string
   /** Minutes avant de redemander Face ID ou le code (voir relock.ts) */
   relockAfter?: number
+  /** La liste de choses à faire à l'accueil (oui par défaut) */
+  todosOnHome?: boolean
 }
 
 export function getPrefs(): Prefs {

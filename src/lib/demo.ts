@@ -116,6 +116,7 @@ function defaults(table: Table): Raw {
     case 'recurring': return { payment_method: null, active: true }
     case 'shortcuts': return { emoji: '⚡', payment_method: null, position: 0 }
     case 'transfers': return {}
+    case 'todos': return { done: false, position: 0 }
   }
 }
 

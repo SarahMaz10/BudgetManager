@@ -2,6 +2,7 @@ import type { Sheet } from '../lib/ui'
 import { ExpenseSheet } from './ExpenseSheet'
 import { AddBudgetSheet, BudgetSheet, MonthOrderSheet, MoveSheet } from './BudgetSheets'
 import { NewMonthSheet } from './NewMonthSheet'
+import { TodosSheet } from './TodosSheet'
 import { IncomesSheet } from './IncomesSheet'
 import { ChangePinSheet, RecoveryCodeSheet } from './AccountSheets'
 import {
@@ -24,6 +25,7 @@ export function SheetRouter({ sheet }: { sheet: Sheet }) {
     case 'shortcutList': return <ShortcutListSheet />
     case 'shortcut': return <ShortcutSheet shortcutId={sheet.shortcutId} />
     case 'refunds': return <RefundsSheet />
+    case 'todos': return <TodosSheet add={sheet.add} />
     case 'changePin': return <ChangePinSheet />
     case 'recoveryCode': return <RecoveryCodeSheet />
   }

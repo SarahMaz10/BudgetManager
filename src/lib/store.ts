@@ -3,7 +3,7 @@ import { backend, type Raw } from './backend'
 import type { NewRow, Rows, Settings, Table } from './types'
 
 export const TABLES: Table[] = [
-  'categories', 'periods', 'incomes', 'budgets', 'expenses', 'goals', 'goal_moves', 'recurring', 'shortcuts', 'transfers',
+  'categories', 'periods', 'incomes', 'budgets', 'expenses', 'goals', 'goal_moves', 'recurring', 'shortcuts', 'transfers', 'todos',
 ]
 
 // Colonnes monétaires : euros (numeric) en base, centimes (entiers) dans l'appli
@@ -19,6 +19,7 @@ const MONEY: Record<Table | 'settings', string[]> = {
   recurring: ['amount'],
   shortcuts: ['amount'],
   transfers: ['amount'],
+  todos: [],
 }
 
 type Lists = { [T in Table]: Rows[T][] }
@@ -29,7 +30,7 @@ export interface DataState extends Lists {
 }
 
 const emptyLists: Lists = {
-  categories: [], periods: [], incomes: [], budgets: [], expenses: [], goals: [], goal_moves: [], recurring: [], shortcuts: [], transfers: [],
+  categories: [], periods: [], incomes: [], budgets: [], expenses: [], goals: [], goal_moves: [], recurring: [], shortcuts: [], transfers: [], todos: [],
 }
 
 export const useData = create<DataState>(() => ({ ready: false, userId: null, settings: null, ...emptyLists }))
@@ -87,11 +88,33 @@ export async function updateRow<T extends Table>(table: T, id: string, patch: Ne
   return row
 }
 
-type Ordered = 'categories' | 'budgets'
+let queue: Promise<unknown> = Promise.resolve()
+
+/** Change une ligne tout de suite à l'écran, puis l'enregistre ; en cas d'échec, remet ce qu'il y avait avant */
+export function updateNow<T extends Table>(table: T, id: string, patch: NewRow<T>): Promise<void> {
+  const before = (useData.getState()[table] as Rows[T][]).find(r => r.id === id)
+  if (!before) return Promise.resolve()
+  setList(table, rows => rows.map(r => (r.id === id ? { ...r, ...patch } : r)))
+  // L'un après l'autre : cocher puis décocher très vite finit bien décoché
+  const run = queue.then(async () => {
+    try {
+      await backend.update(table, id, toDb(table, patch as Raw))
+    } catch (e) {
+      const undo = Object.fromEntries(Object.keys(patch).map(k => [k, (before as unknown as Raw)[k]]))
+      setList(table, rows => rows.map(r => (r.id === id ? { ...r, ...undo } : r)))
+      throw e
+    }
+  })
+  queue = run.catch(() => undefined)
+  return run
+}
+
+type Ordered = 'categories' | 'budgets' | 'todos'
 
 const orders: Record<Ordered, { saving: Promise<unknown>; version: number }> = {
   categories: { saving: Promise.resolve(), version: 0 },
   budgets: { saving: Promise.resolve(), version: 0 },
+  todos: { saving: Promise.resolve(), version: 0 },
 }
 
 const place = (table: Ordered, positions: Map<string, number>) =>
