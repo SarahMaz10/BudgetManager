@@ -110,8 +110,12 @@ create table if not exists public.budgets (
   emoji text not null default '💸',
   amount numeric(12,2) not null default 0 check (amount >= 0),
   position int not null default 0,
+  note text,
   created_at timestamptz not null default now()
 );
+
+-- Mise à jour depuis la v1.4 : une description libre sur chaque catégorie du mois
+alter table public.budgets add column if not exists note text;
 
 -- Objectifs d'épargne
 create table if not exists public.goals (

@@ -43,6 +43,8 @@ export interface Budget {
   emoji: string
   amount: number
   position: number
+  /** Description libre ; absente tant que la base n'a pas été mise à jour */
+  note?: string | null
   created_at: string
 }
 

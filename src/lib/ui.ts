@@ -69,6 +69,8 @@ export const dismissToast = () => useUi.setState({ toast: null })
 function errorText(e: unknown) {
   const msg = (e as { message?: string })?.message ?? ''
   if (/fetch|network|load failed/i.test(msg)) return 'Pas de connexion. Réessaie dans un instant.'
+  // Une colonne récente manque dans la base
+  if (/schema cache/i.test(msg)) return 'Ta base Supabase doit être mise à jour : relance schema.sql.'
   return msg ? `Ça n’a pas marché : ${msg}` : 'Ça n’a pas marché. Réessaie.'
 }
 

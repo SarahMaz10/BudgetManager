@@ -39,6 +39,7 @@ export function NewMonthSheet() {
   const previous = current ?? [...s.periods].sort(byStartDesc)[0]
   const lastBudgets = previous ? s.budgets.filter(b => b.period_id === previous.id) : []
   const lastAmount = (categoryId: string) => lastBudgets.find(b => b.category_id === categoryId)?.amount
+  const lastNote = (categoryId: string | null) => (categoryId ? lastBudgets.find(b => b.category_id === categoryId)?.note : null)
   const lastIncomes = previous ? incomesOf(s, previous.id) : []
 
   const [step, setStep] = useState(current ? 0 : 1)
@@ -120,7 +121,7 @@ export function NewMonthSheet() {
       const categoryIdOf = (d: Draft) =>
         d.categoryId ?? (d.keep ? (created.find(c => c.name === d.name && c.emoji === d.emoji)?.id ?? null) : null)
 
-      // 3. Le mois, ses revenus et ses enveloppes
+      // 3. Le mois, ses revenus et ses enveloppes (une catégorie garde sa description du mois d'avant)
       const period = await insertRow('periods', { label: finalLabel, start_date: start })
       await insertRows(
         'incomes',
@@ -137,6 +138,7 @@ export function NewMonthSheet() {
           emoji: d.emoji,
           amount: parseEuros(d.amount) ?? 0,
           position: i,
+          ...(lastNote(d.categoryId) && { note: lastNote(d.categoryId) }),
         })),
       )
 

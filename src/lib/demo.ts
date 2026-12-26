@@ -108,7 +108,7 @@ function defaults(table: Table): Raw {
     case 'categories': return { emoji: '💸', is_savings: false, position: 0, archived: false }
     case 'periods': return { closed_at: null }
     case 'incomes': return { received_on: todayISO() }
-    case 'budgets': return { category_id: null, emoji: '💸', amount: 0, position: 0 }
+    case 'budgets': return { category_id: null, emoji: '💸', amount: 0, position: 0, note: null }
     case 'expenses':
       return { spent_on: todayISO(), note: null, payment_method: null, goal_id: null, recurring_id: null, refund_amount: null, refund_from: null, refunded_on: null }
     case 'goals': return { emoji: '🎯', target: null, deadline: null, archived: false, position: 0 }

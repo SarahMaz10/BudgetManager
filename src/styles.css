@@ -321,6 +321,7 @@ svg { flex: none; }
 .cat-top { display: flex; align-items: center; gap: 10px; }
 .cat-emoji { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 11px; background: var(--card-hi); font-size: 20px; }
 .cat-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; text-align: left; }
+.cat-note { display: -webkit-box; white-space: pre-line; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin-top: -2px; font-size: 13.5px; font-style: italic; line-height: 1.35; text-align: left; overflow-wrap: anywhere; color: var(--muted); }
 .cat-left { font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--green); font-variant-numeric: tabular-nums; }
 .cat-left.is-warn { color: var(--warn); }
 .cat-left.is-over { color: var(--over); }
@@ -405,6 +406,8 @@ svg { flex: none; }
 }
 .field:focus { border-color: var(--gold); }
 .field::placeholder { color: #5D6687; }
+.field-note { font-style: italic; }
+textarea.field-note { display: block; font-family: inherit; max-height: 160px; line-height: 1.35; resize: none; field-sizing: content; }
 input[type="date"].field { display: block; }
 .field-label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
 .form-error { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 104, 120, 0.12); color: #FF9AA6; font-size: 14px; font-weight: 500; }

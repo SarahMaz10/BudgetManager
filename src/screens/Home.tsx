@@ -185,6 +185,7 @@ function CategoryRow({ budget: b, spent }: { budget: Budget; spent: number }) {
           {left >= 0 ? `reste ${euros(left)}` : `${euros(-left)} de trop`}
         </span>
       </span>
+      {b.note && <span className="cat-note">{b.note}</span>}
       <Bar spent={spent} total={b.amount} />
     </button>
   )

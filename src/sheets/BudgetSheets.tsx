@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeftRight, Pencil, Plus } from 'lucide-react'
 import { Sheet } from '../components/Sheet'
 import { Bar } from '../components/Bar'
@@ -23,6 +23,42 @@ export function BudgetSheet({ budgetId }: { budgetId: string }) {
     )
   }
   return <BudgetDetail budget={budget} />
+}
+
+/** Description libre de la catégorie : s'enregistre en quittant le champ ou en fermant le panneau */
+function BudgetNote({ budget: b }: { budget: Budget }) {
+  const [note, setNote] = useState(b.note ?? '')
+  const draft = useRef(note)
+  const saved = useRef(note)
+
+  const save = useCallback(async () => {
+    const next = draft.current.trim()
+    const before = saved.current
+    // Rien à faire si le texte n'a pas changé, ou si la catégorie vient d'être retirée du mois
+    if (next === before || !useData.getState().budgets.some(x => x.id === b.id)) return
+    saved.current = next
+    const ok = await attempt(() => updateRow('budgets', b.id, { note: next || null }))
+    if (ok) toast(next ? 'Description enregistrée' : 'Description effacée')
+    else saved.current = before
+  }, [b.id])
+
+  // Sur iPhone, toucher la croix ne fait pas toujours quitter le champ
+  useEffect(() => () => void save(), [save])
+
+  return (
+    <textarea
+      className="field field-note"
+      rows={2}
+      aria-label="Description de la catégorie"
+      placeholder="Ajouter une description…"
+      value={note}
+      onChange={e => {
+        draft.current = e.target.value
+        setNote(e.target.value)
+      }}
+      onBlur={() => void save()}
+    />
+  )
 }
 
 function BudgetDetail({ budget: b }: { budget: Budget }) {
@@ -95,6 +131,8 @@ function BudgetDetail({ budget: b }: { budget: Budget }) {
           <Pencil size={14} /> Renommer ou changer l’icône
         </button>
       )}
+
+      <BudgetNote budget={b} />
 
       <div className="stats">
         <div>
@@ -330,6 +368,7 @@ function AddBudgetForm({ period }: { period: Period }) {
   const [name, setName] = useState('')
   const [keep, setKeep] = useState(false)
   const [amount, setAmount] = useState('')
+  const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
 
   const cents = parseEuros(amount) ?? 0
@@ -348,7 +387,7 @@ function AddBudgetForm({ period }: { period: Period }) {
         categoryId = cat.id
         label = { name: cat.name, emoji: cat.emoji }
       }
-      await insertRow('budgets', { period_id: period.id, category_id: categoryId, ...label, amount: cents, position })
+      await insertRow('budgets', { period_id: period.id, category_id: categoryId, ...label, amount: cents, position, ...(note.trim() && { note: note.trim() }) })
     })
     setBusy(false)
     if (ok) {
@@ -384,6 +423,16 @@ function AddBudgetForm({ period }: { period: Period }) {
       <p className="label">Budget pour ce mois</p>
       <MoneyInput value={amount} onChange={setAmount} label="Budget" />
       <p className="hint">Pas encore réparti : {euros(Math.max(0, sum.unallocated))}</p>
+      <input
+        className="field field-note"
+        aria-label="Description (facultatif)"
+        placeholder="Description (facultatif)"
+        enterKeyHint="done"
+        autoComplete="off"
+        value={note}
+        onChange={e => setNote(e.target.value)}
+        onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}
+      />
     </Sheet>
   )
 }
