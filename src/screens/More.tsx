@@ -143,7 +143,7 @@ export function More() {
         )}
       </section>
 
-      <p className="footer-note">Secret · v1.2</p>
+      <p className="footer-note">Secret · v1.3</p>
     </>
   )
 }

@@ -261,6 +261,7 @@ svg { flex: none; }
 
 .block { display: flex; flex-direction: column; gap: 12px; }
 .block-head { display: flex; justify-content: space-between; align-items: center; }
+.block-links { display: flex; gap: 18px; }
 .block-title { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
 .card .block-title { font-size: 16px; }
 
@@ -613,8 +614,10 @@ button.list-row:active:not(:disabled), .row-hit:active { background: var(--card-
   font-size: 14.5px;
   font-weight: 600;
   animation: toast-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  /* Le doigt passe à travers : le message ne bloque pas ce qu'il recouvre */
+  pointer-events: none;
 }
-.toast button { white-space: nowrap; color: var(--gold); font-weight: 700; }
+.toast button { pointer-events: auto; white-space: nowrap; color: var(--gold); font-weight: 700; }
 .toast-error { background: #4A1D2A; border-color: rgba(255, 104, 120, 0.35); }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
 

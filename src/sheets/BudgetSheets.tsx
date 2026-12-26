@@ -3,8 +3,9 @@ import { ArrowLeftRight, Pencil, Plus } from 'lucide-react'
 import { Sheet } from '../components/Sheet'
 import { Bar } from '../components/Bar'
 import { ExpenseRow } from '../components/ExpenseRow'
+import { SortableList } from '../components/SortableList'
 import { ConfirmButton, MoneyInput, NameWithEmoji, RowToggle, Tiles, type TileItem } from '../components/ui'
-import { deleteRow, insertRow, moveBudget, updateRow, useData } from '../lib/store'
+import { deleteRow, insertRow, moveBudget, saveOrder, updateRow, useData } from '../lib/store'
 import { attempt, closeSheet, openSheet, toast } from '../lib/ui'
 import { activeCategories, byDateDesc, currentPeriod, leftOf, summary, UNALLOCATED, type Summary } from '../lib/selectors'
 import { dayMonth, euros, eurosShort, parseEuros, toInput } from '../lib/format'
@@ -383,6 +384,41 @@ function AddBudgetForm({ period }: { period: Period }) {
       <p className="label">Budget pour ce mois</p>
       <MoneyInput value={amount} onChange={setAmount} label="Budget" />
       <p className="hint">Pas encore réparti : {euros(Math.max(0, sum.unallocated))}</p>
+    </Sheet>
+  )
+}
+
+/* ---------- Ordre des catégories du mois ---------- */
+
+/** L'ordre de ce mois seulement : les catégories de base et les autres mois gardent le leur */
+export function MonthOrderSheet() {
+  const s = useData()
+  const period = currentPeriod(s.periods)
+  const budgets = period ? summary(s, period).budgets : []
+  return (
+    <Sheet
+      title="Ordre des catégories"
+      onClose={closeSheet}
+      footer={
+        <button type="button" className="btn btn-primary" onClick={closeSheet}>
+          Terminé
+        </button>
+      }
+    >
+      <p className="hint">
+        Glisse une catégorie plus haut ou plus bas. Ça ne change que {period ? period.label : 'ce mois'} : le mois prochain, tes catégories de base reviennent dans leur ordre habituel.
+      </p>
+      <SortableList items={budgets} onReorder={ids => void attempt(() => saveOrder('budgets', ids))}>
+        {b => (
+          <span className="row-hit">
+            <span className="row-emoji">{b.emoji}</span>
+            <span className="row-main">
+              <span className="row-title">{b.name}</span>
+              {!b.category_id && <span className="row-sub">Juste ce mois</span>}
+            </span>
+          </span>
+        )}
+      </SortableList>
     </Sheet>
   )
 }

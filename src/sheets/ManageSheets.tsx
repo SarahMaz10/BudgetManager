@@ -3,8 +3,7 @@ import { Check, ChevronRight, Plus } from 'lucide-react'
 import { Sheet } from '../components/Sheet'
 import { SortableList } from '../components/SortableList'
 import { Chips, ConfirmButton, MoneyInput, NameWithEmoji, RowToggle, Tiles } from '../components/ui'
-import { deleteRow, insertRow, updateRow, useData } from '../lib/store'
-import { reorderCategories } from '../lib/actions'
+import { deleteRow, insertRow, saveOrder, updateRow, useData } from '../lib/store'
 import { attempt, closeSheet, openSheet, toast } from '../lib/ui'
 import { activeCategories, byPosition, pendingRefunds } from '../lib/selectors'
 import { dayMonth, euros, parseEuros, toInput, todayISO } from '../lib/format'
@@ -29,8 +28,8 @@ export function CategoriesSheet() {
       }
     >
       <p className="hint">Elles sont proposées à chaque nouveau mois. Les changer ne modifie pas les mois passés.</p>
-      {active.length > 1 && <p className="hint">Glisse une catégorie plus haut ou plus bas pour changer l’ordre, sur l’accueil aussi.</p>}
-      <SortableList items={active} onReorder={ids => void attempt(() => reorderCategories(ids))}>
+      {active.length > 1 && <p className="hint">Glisse une catégorie pour changer l’ordre des prochains mois. Pour le mois en cours, touche « Ordre » sur l’accueil.</p>}
+      <SortableList items={active} onReorder={ids => void attempt(() => saveOrder('categories', ids))}>
         {c => (
           <button type="button" className="row-hit" onClick={() => openSheet({ type: 'category', categoryId: c.id })}>
             <span className="row-emoji">{c.emoji}</span>

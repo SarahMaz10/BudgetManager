@@ -1,4 +1,4 @@
-import { ArrowLeftRight, CalendarPlus, ChevronRight, HandCoins, Plus, TriangleExclamationPoint, Wallet } from 'lucide-react'
+import { ArrowLeftRight, ArrowUpDown, CalendarPlus, ChevronRight, HandCoins, Plus, TriangleExclamationPoint, Wallet } from 'lucide-react'
 import { Bar } from '../components/Bar'
 import { Logo } from '../components/Logo'
 import { insertRow, deleteRow, useData } from '../lib/store'
@@ -149,9 +149,16 @@ export function Home() {
       <section className="block">
         <div className="block-head">
           <h2 className="block-title">Catégories</h2>
-          <button type="button" className="link-btn" onClick={() => openSheet({ type: 'move' })}>
-            <ArrowLeftRight size={15} /> Déplacer
-          </button>
+          <div className="block-links">
+            {sum.budgets.length > 1 && (
+              <button type="button" className="link-btn" aria-label="Changer l’ordre des catégories de ce mois" onClick={() => openSheet({ type: 'monthOrder' })}>
+                <ArrowUpDown size={15} /> Ordre
+              </button>
+            )}
+            <button type="button" className="link-btn" aria-label="Déplacer de l’argent entre catégories" onClick={() => openSheet({ type: 'move' })}>
+              <ArrowLeftRight size={15} /> Déplacer
+            </button>
+          </div>
         </div>
         <div className="cats">
           {sum.budgets.map(b => (

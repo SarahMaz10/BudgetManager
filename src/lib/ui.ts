@@ -13,6 +13,7 @@ export type Sheet =
   | { type: 'budget'; budgetId: string }
   | { type: 'move'; fromId?: string; toId?: string }
   | { type: 'addBudget' }
+  | { type: 'monthOrder' }
   | { type: 'newMonth' }
   | { type: 'incomes'; incomeId?: string }
   | { type: 'goal'; goalId?: string }

@@ -8,6 +8,7 @@ Ton budget du mois, rien qu’à toi. Une appli à installer sur l’écran d’
 - **Avant de dépasser** une catégorie, l’appli te prévient et te propose de prendre l’argent ailleurs.
 - **Tu peux déplacer de l’argent** d’une catégorie à une autre en cours de mois (les 20 € qui restent sur le train vont dans les courses).
 - **Des catégories ponctuelles** pour un mois seulement (« Anniversaire maman »).
+- **L’ordre des catégories se change en les glissant** : pour le mois en cours avec « Ordre » sur l’accueil, pour les prochains mois dans Plus → Catégories de base.
 - Dépenses récurrentes ajoutées automatiquement, raccourcis en un tap, remboursements à suivre.
 - Objectifs d’épargne, avec le reste de fin de mois mis de côté.
 - **Trois graphiques** dans l’historique : la répartition par catégorie, le rythme des dépenses jour après jour (comparé au mois d’avant) et l’évolution mois par mois, au total ou pour une seule catégorie.
