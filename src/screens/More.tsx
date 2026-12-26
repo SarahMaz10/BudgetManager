@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  Bell, ChevronRight, DatabaseBackup, FileSpreadsheet, HandCoins, KeyRound, LogOut, Repeat, RotateCcw, ScanFace, ShieldCheck, Tags, UserRound, Zap,
+  Bell, ChevronRight, DatabaseBackup, FileSpreadsheet, HandCoins, KeyRound, LockKeyhole, LogOut, Repeat, RotateCcw, ScanFace, ShieldCheck, Tags, UserRound, Zap,
 } from 'lucide-react'
 import { MoneyInput, Toggle } from '../components/ui'
 import { saveSettings, useData } from '../lib/store'
@@ -12,6 +12,7 @@ import { dayMonth, euros, parseEuros, toInput, todayISO } from '../lib/format'
 import { backupJson, expensesCsv, shareFile } from '../lib/export'
 import { disableFaceId, enableFaceId, faceIdAvailable, faceIdEnabled } from '../lib/lock'
 import { getPrefs, setPrefs } from '../lib/prefs'
+import { RELOCK_CHOICES, relockAfter } from '../lib/relock'
 
 export function More() {
   const s = useData()
@@ -20,6 +21,7 @@ export function More() {
   const [faceId, setFaceId] = useState(account ? faceIdEnabled(account.id) : false)
   const [canFaceId, setCanFaceId] = useState(false)
   const [lastBackup, setLastBackup] = useState(getPrefs().lastBackup)
+  const [relock, setRelock] = useState(relockAfter)
 
   useEffect(() => {
     void faceIdAvailable().then(setCanFaceId)
@@ -48,6 +50,11 @@ export function More() {
     } catch {
       toast('Face ID n’a pas pu être activé', { kind: 'error' })
     }
+  }
+
+  function changeRelock(minutes: number) {
+    setPrefs({ relockAfter: minutes })
+    setRelock(minutes)
   }
 
   async function exportCsv() {
@@ -113,10 +120,19 @@ export function More() {
             <Toggle checked={faceId} onChange={v => void toggleFaceId(v)} label="Face ID sur cet appareil" />
           </div>
         ) : null}
+        <div className="row-field">
+          <label className="row-field-label" htmlFor="relock">
+            <span className="nav-icon"><LockKeyhole size={18} /></span> Verrouiller
+          </label>
+          <select id="relock" className="select" value={relock} onChange={e => changeRelock(Number(e.target.value))}>
+            {RELOCK_CHOICES.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
+          </select>
+        </div>
         <p className="group-hint">
-          {canFaceId || faceId
-            ? 'À chaque ouverture, Face ID se lance tout seul. S’il ne te reconnaît pas, tu tapes ton code.'
-            : 'À chaque ouverture, Secret demande ton code. Face ID sera proposé quand l’appli sera ouverte depuis l’écran d’accueil de ton iPhone.'}
+          {relock < 0
+            ? `Secret s’ouvre directement, sans ${faceId ? 'Face ID ni code' : 'code'}. Toute personne qui a ton téléphone déverrouillé peut voir ton budget.`
+            : `${relock === 0 ? 'À chaque ouverture' : 'Si tu n’as pas utilisé Secret pendant ce temps'}, ${faceId ? 'Face ID se lance tout seul. S’il ne te reconnaît pas, tu tapes ton code' : 'l’appli demande ton code'}.${relock === 0 ? '' : ' Avant, elle s’ouvre directement.'}`}
+          {!canFaceId && !faceId && ' Face ID sera proposé quand l’appli sera ouverte depuis l’écran d’accueil de ton iPhone.'}
         </p>
       </section>
 
@@ -143,7 +159,7 @@ export function More() {
         )}
       </section>
 
-      <p className="footer-note">Secret · v1.5</p>
+      <p className="footer-note">Secret · v1.6</p>
     </>
   )
 }

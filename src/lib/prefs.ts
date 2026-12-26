@@ -7,6 +7,8 @@ interface Prefs {
   lastBackup?: string
   /** Le dernier nom connecté sur cet appareil, pour pré-remplir la connexion */
   lastName?: string
+  /** Minutes avant de redemander Face ID ou le code (voir relock.ts) */
+  relockAfter?: number
 }
 
 export function getPrefs(): Prefs {

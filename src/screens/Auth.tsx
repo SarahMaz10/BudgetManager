@@ -353,7 +353,7 @@ function AfterSignIn({ account, recoveryCode }: { account: Account; recoveryCode
   )
 }
 
-/* ---------- Écran de verrouillage, à chaque ouverture ---------- */
+/* ---------- Écran de verrouillage, une fois passé le délai choisi ---------- */
 
 export function LockScreen({ account }: { account: Account }) {
   const hasFaceId = faceIdEnabled(account.id)

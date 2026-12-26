@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { isConfigured, isDemo } from './lib/supabase'
 import { loadAll, resetData, useData } from './lib/store'
-import { lockApp, restoreSession, useSession } from './lib/session'
+import { leaveApp, restoreSession, resumeApp, useSession } from './lib/session'
 import { useUi } from './lib/ui'
 import { LoadError, LockScreen, SetupMissing, SignedOut, Splash } from './screens/Auth'
 import { Onboarding } from './screens/Onboarding'
@@ -11,9 +11,6 @@ import { Charts } from './screens/Charts'
 import { More } from './screens/More'
 import { TabBar, ToastHost } from './components/Chrome'
 import { SheetRouter } from './sheets/SheetRouter'
-
-/** Après une minute en arrière-plan, l'appli redemande Face ID ou le code */
-const RELOCK_AFTER_MS = 60_000
 
 export default function App() {
   const account = useSession(s => s.account)
@@ -41,13 +38,23 @@ export default function App() {
   }, [accountId, load])
 
   useEffect(() => {
-    let hiddenAt = 0
+    // Seul le premier départ compte, jusqu'au retour : une page rechargée en arrière-plan ne prolonge pas le délai
+    let away = document.hidden
+    const onLeave = () => {
+      if (!away) leaveApp()
+      away = true
+    }
     const onVisibility = () => {
-      if (document.hidden) hiddenAt = Date.now()
-      else if (hiddenAt && Date.now() - hiddenAt > RELOCK_AFTER_MS) lockApp()
+      if (document.hidden) return onLeave()
+      away = false
+      resumeApp()
     }
     document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', onLeave)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', onLeave)
+    }
   }, [])
 
   if (!isConfigured && !isDemo) return <SetupMissing />

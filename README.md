@@ -13,7 +13,7 @@ Ton budget du mois, rien qu’à toi. Une appli à installer sur l’écran d’
 - Dépenses récurrentes ajoutées automatiquement, raccourcis en un tap, remboursements à suivre.
 - **Un onglet Graphiques** : la répartition par catégorie, le rythme des dépenses jour après jour (comparé au mois d’avant) et l’évolution mois par mois, au total ou pour une seule catégorie.
 - Historique des mois passés, export Excel et sauvegarde.
-- **Connexion avec ton nom et un code à 4–6 chiffres**, sans email. À chaque ouverture, Face ID se lance tout seul ; sinon, tu tapes ton code.
+- **Connexion avec ton nom et un code à 4–6 chiffres**, sans email. Face ID se lance tout seul quand tu n’as pas utilisé l’appli depuis 30 minutes (délai réglable) ; sinon, tu tapes ton code.
 - Plusieurs comptes possibles sur la même appli : chacun ne voit que ses données.
 
 Les données sont dans **ta propre base Supabase** et l’appli est hébergée sur **ton propre Vercel**. Personne d’autre n’y a accès.
@@ -72,7 +72,7 @@ Le code est copié dans un nouveau dépôt sur **ton** GitHub. Ce n’est pas un
 2. Touche le bouton **Partager**, puis **Sur l’écran d’accueil**, puis **Ajouter**.
 3. Ouvre **Secret** depuis son icône et touche **Créer mon compte** : ton nom, puis ton code (4 à 6 chiffres).
 4. L’appli t’affiche ton **code de secours** : fais une capture d’écran ou garde-le dans Notes.
-5. Accepte **Face ID** : à chaque ouverture, il se lancera tout seul.
+5. Accepte **Face ID** : il se lancera tout seul, 30 minutes après ta dernière utilisation. Le délai se change dans Plus › Sécurité (de « À chaque ouverture » à « Jamais »).
 
 C’est prêt : l’appli te demande tes catégories de base, puis ta première paie.
 
@@ -90,7 +90,7 @@ update app_settings set accounts_open = false;
 
 - **Mise en pause de Supabase** : un projet gratuit est mis en pause après 7 jours sans activité. Vercel appelle la base une fois par jour (voir `vercel.json` et `api/keepalive.js`) pour éviter ça. S’il est quand même en pause, ouvre ton projet sur supabase.com et clique sur **Restore**. Les données ne sont pas perdues.
 - **Sauvegarde** : onglet Plus › Sauvegarde complète, à enregistrer dans Fichiers de temps en temps.
-- **Sécurité** : ton code n’est jamais stocké en clair, et 5 codes faux de suite bloquent le compte 15 minutes. Un appareil ne voit tes données qu’une fois relié à ton compte avec ton nom et ton code. Face ID et le code verrouillent ensuite l’écran à chaque ouverture.
+- **Sécurité** : ton code n’est jamais stocké en clair, et 5 codes faux de suite bloquent le compte 15 minutes. Un appareil ne voit tes données qu’une fois relié à ton compte avec ton nom et ton code. Face ID ou le code verrouillent ensuite l’écran, 30 minutes après la dernière utilisation (réglable dans Plus › Sécurité).
 - **Code oublié**, trois solutions, toutes gratuites :
   1. **Sur ton iPhone déjà connecté** : déverrouille avec Face ID, puis Plus › **Changer mon code**. L’ancien n’est pas demandé.
   2. **Avec ton code de secours** (affiché à la création du compte) : sur l’écran de code, **Code oublié ?** › **J’ai mon code de secours**. Marche depuis n’importe quel appareil. Tu peux en générer un nouveau dans Plus › Code de secours.
