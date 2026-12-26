@@ -31,7 +31,7 @@ const cell = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
 export function expensesCsv(s: DataState) {
   const periodLabel = new Map(s.periods.map(p => [p.id, p.label]))
   const budget = new Map(s.budgets.map(b => [b.id, b]))
-  const lines = [['Date', 'Mois', 'Catégorie', 'Montant (€)', 'Coût réel (€)', 'Note', 'Paiement', 'À rembourser (€)', 'Par', 'Remboursé le']]
+  const lines = [['Date', 'Mois', 'Catégorie', 'Montant (€)', 'Coût réel (€)', 'Description', 'Paiement', 'À rembourser (€)', 'Par', 'Remboursé le']]
   for (const e of [...s.expenses].sort(byDateDesc)) {
     const b = budget.get(e.budget_id)
     lines.push([

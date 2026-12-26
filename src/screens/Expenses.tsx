@@ -2,12 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowDown, ArrowLeftRight, ArrowUp, Funnel, Plus, Search, X } from 'lucide-react'
 import { ExpenseRow } from '../components/ExpenseRow'
 import { GoalMoveRow, IncomeRow, TransferRow } from '../components/HistoryRows'
-import { Insights } from '../components/Insights'
 import { WeekStrip } from '../components/WeekStrip'
 import { Amount, MethodIcon } from '../components/ui'
 import { useData } from '../lib/store'
 import { openSheet, useUi } from '../lib/ui'
-import { byStartDesc, catKey, currentPeriod, net } from '../lib/selectors'
+import { catKey, currentPeriod, net } from '../lib/selectors'
 import { dayTitle, fold, toInput, toISO, todayISO, weekStart } from '../lib/format'
 import { PAYMENT_METHODS } from '../lib/defaults'
 import type { Budget, Expense, GoalMove, Income, Transfer } from '../lib/types'
@@ -39,7 +38,6 @@ const DAYS_PER_PAGE = 30
 
 export function Expenses() {
   const s = useData()
-  const periods = [...s.periods].sort(byStartDesc)
   const current = currentPeriod(s.periods)
 
   const [week, setWeek] = useState(() => weekStart(todayISO()))
@@ -99,7 +97,7 @@ export function Expenses() {
     }
   }, [expenses, budgets])
 
-  if (!periods.length && !items.length) {
+  if (!s.periods.length && !items.length) {
     return (
       <>
         <Head />
@@ -141,8 +139,6 @@ export function Expenses() {
   return (
     <>
       <Head />
-
-      {periods.length > 0 && <Insights periods={periods} />}
 
       <WeekStrip start={week} onWeek={pickWeek} selected={day} onSelect={setDay} marked={marked} />
 
@@ -189,7 +185,7 @@ export function Expenses() {
           <Search size={16} aria-hidden="true" />
           <input
             type="search"
-            placeholder="Note, catégorie, montant…"
+            placeholder="Description, catégorie, montant…"
             value={query}
             onChange={e => setQuery(e.target.value)}
             aria-label="Chercher dans l’historique"

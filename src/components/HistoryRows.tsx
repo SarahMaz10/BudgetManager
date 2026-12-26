@@ -60,17 +60,12 @@ export function TransferRow({ transfer: t }: { transfer: Transfer }) {
   )
 }
 
-/** Argent mis de côté sur un objectif (ou retiré) */
+/** Ancien mouvement d'épargne, du temps où l'appli avait des objectifs ; il reste dans l'historique */
 export function GoalMoveRow({ move: m }: { move: GoalMove }) {
   const goal = useData(s => s.goals.find(g => g.id === m.goal_id))
   return (
     <SwipeRow actions={[{ label: 'Supprimer', Icon: Trash, tone: 'red', onClick: () => void removeGoalMove(m) }]}>
-      <button
-        type="button"
-        className="list-row"
-        disabled={!goal}
-        onClick={() => goal && openSheet({ type: 'goal', goalId: goal.id })}
-      >
+      <div className="list-row static">
         <span className="row-tile">{goal?.emoji ?? '🐷'}</span>
         <span className="row-main">
           <span className="row-title">{m.amount > 0 ? `Vers ${goal?.name ?? 'un objectif'}` : `Pris sur ${goal?.name ?? 'un objectif'}`}</span>
@@ -79,7 +74,7 @@ export function GoalMoveRow({ move: m }: { move: GoalMove }) {
           </span>
         </span>
         <Amount cents={m.amount} sign={m.amount > 0 ? '+' : '−'} tone="move" />
-      </button>
+      </div>
     </SwipeRow>
   )
 }

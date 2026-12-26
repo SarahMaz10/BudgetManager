@@ -158,7 +158,6 @@ svg { flex: none; }
   pointer-events: none;
   background: radial-gradient(circle, rgba(230, 194, 126, 0.22), transparent 70%);
 }
-.hero-green::after { background: radial-gradient(circle, rgba(61, 213, 155, 0.22), transparent 70%); }
 .hero-k { margin: 0; font-size: 14px; font-weight: 500; color: var(--ink-soft); }
 .hero-top { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .hero-chip {
@@ -221,9 +220,7 @@ svg { flex: none; }
 .bar-sm .bar-fill { padding: 0; }
 .is-warn .bar-fill { background: linear-gradient(90deg, #D98C1E, var(--warn)); }
 .is-over .bar-fill { background: linear-gradient(90deg, #E0475A, var(--over)); }
-.is-goal .bar-fill, .is-done .bar-fill { background: linear-gradient(90deg, #1FA675, var(--green)); }
 .bar-label { font-size: 13px; font-weight: 700; white-space: nowrap; color: #06102A; font-variant-numeric: tabular-nums; }
-.is-goal .bar-label, .is-done .bar-label { color: #04231A; }
 .bar-label-out { position: absolute; top: 50%; transform: translateY(-50%); color: var(--ink-soft); }
 .bar-total {
   position: absolute;
@@ -798,11 +795,6 @@ button.list-row:active:not(:disabled), .row-hit:active { background: var(--card-
   .donut { align-self: center; }
 }
 
-/* Choix du graphique */
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px; border-radius: 13px; background: var(--bg-raise); border: 1px solid var(--line); }
-.seg button { min-height: 38px; border-radius: 10px; font-size: 14px; font-weight: 600; text-align: center; color: var(--muted); transition: background 0.15s, color 0.15s; }
-.seg button.on { background: var(--card-hi); color: var(--ink); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 8px -2px rgba(0, 0, 0, 0.5); }
-
 /* Les valeurs lues sur un graphique, qui servent aussi de légende */
 .readout { display: flex; flex-direction: column; gap: 6px; }
 .readout-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -848,9 +840,11 @@ button.list-row:active:not(:disabled), .row-hit:active { background: var(--card-
 .search input { flex: 1; min-width: 0; padding: 10px 0; border: 0; background: none; outline: none; font-size: 16px; color: var(--ink); -webkit-appearance: none; appearance: none; }
 
 .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pager { display: flex; align-items: center; gap: 6px; }
-.pager .icon-btn { width: 30px; height: 30px; }
-.pager-label { min-width: 0; font-size: 14px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.card-sub { font-size: 13px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+/* Le mois affiché par les graphiques */
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+.pager .icon-btn { width: 40px; height: 40px; flex: none; }
+.pager-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 16px; font-weight: 700; white-space: nowrap; }
 
 /* Semaine */
 .week { gap: 8px; padding: 14px 6px 8px; }
@@ -935,15 +929,6 @@ button.list-row:active:not(:disabled), .row-hit:active { background: var(--card-
 }
 .quick button:active { transform: scale(0.94); }
 .quick-space { height: 44px; }
-
-/* ---------- Épargne ---------- */
-
-.goals { display: flex; flex-direction: column; gap: 10px; }
-.goal { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 14px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--line); text-align: left; }
-.goal-top { display: flex; align-items: center; gap: 10px; }
-.goal-name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 600; }
-.goal-saved { font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
-.goal-foot { font-size: 13px; color: var(--muted); }
 
 /* ---------- Réglages ---------- */
 

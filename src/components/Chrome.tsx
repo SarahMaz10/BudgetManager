@@ -1,4 +1,4 @@
-import { Ellipsis, House, PiggyBank, Plus, ReceiptText } from 'lucide-react'
+import { ChartPie, Ellipsis, House, Plus, ReceiptText } from 'lucide-react'
 import { dismissToast, openSheet, setTab, useUi, type Tab } from '../lib/ui'
 import { useData } from '../lib/store'
 import { currentPeriod } from '../lib/selectors'
@@ -6,7 +6,7 @@ import { currentPeriod } from '../lib/selectors'
 const TABS: { id: Tab; label: string; Icon: typeof House }[] = [
   { id: 'home', label: 'Accueil', Icon: House },
   { id: 'expenses', label: 'Historique', Icon: ReceiptText },
-  { id: 'savings', label: 'Épargne', Icon: PiggyBank },
+  { id: 'charts', label: 'Graphiques', Icon: ChartPie },
   { id: 'more', label: 'Plus', Icon: Ellipsis },
 ]
 

@@ -4,7 +4,6 @@ import { AddBudgetSheet, BudgetSheet, MonthOrderSheet, MoveSheet } from './Budge
 import { NewMonthSheet } from './NewMonthSheet'
 import { IncomesSheet } from './IncomesSheet'
 import { ChangePinSheet, RecoveryCodeSheet } from './AccountSheets'
-import { GoalSheet } from './GoalSheet'
 import {
   CategoriesSheet, CategorySheet, RecurringListSheet, RecurringSheet, RefundsSheet, ShortcutListSheet, ShortcutSheet,
 } from './ManageSheets'
@@ -18,7 +17,6 @@ export function SheetRouter({ sheet }: { sheet: Sheet }) {
     case 'monthOrder': return <MonthOrderSheet />
     case 'newMonth': return <NewMonthSheet />
     case 'incomes': return <IncomesSheet incomeId={sheet.incomeId} />
-    case 'goal': return <GoalSheet goalId={sheet.goalId} />
     case 'categories': return <CategoriesSheet />
     case 'category': return <CategorySheet categoryId={sheet.categoryId} />
     case 'recurringList': return <RecurringListSheet />

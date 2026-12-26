@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Plus } from 'lucide-react'
 import { NameWithEmoji } from '../components/ui'
-import { insertRow, insertRows, saveSettings } from '../lib/store'
+import { insertRows, saveSettings } from '../lib/store'
 import { useSession } from '../lib/session'
 import { attempt, openSheet } from '../lib/ui'
 import { SUGGESTED, type SuggestedCategory } from '../lib/defaults'
@@ -25,8 +25,7 @@ export function Onboarding() {
   async function finish() {
     setBusy(true)
     const ok = await attempt(async () => {
-      await insertRows('categories', chosen.map((c, i) => ({ name: c.name, emoji: c.emoji, is_savings: Boolean(c.savings), position: i })))
-      await insertRow('goals', { name: 'Mon épargne', emoji: '🐷', position: 0 })
+      await insertRows('categories', chosen.map((c, i) => ({ name: c.name, emoji: c.emoji, position: i })))
       // En dernier : l'appli considère l'installation terminée dès que les réglages existent
       await saveSettings({ display_name: name })
     })

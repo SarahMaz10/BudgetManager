@@ -72,13 +72,6 @@ export const dayLong = (iso: string) =>
 /** "juillet 2027" */
 export const monthYear = (iso: string) => fromISO(iso).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 
-/** Nombre de mois restants avant une date (au moins 1) */
-export function monthsUntil(iso: string) {
-  const now = new Date()
-  const d = fromISO(iso)
-  return Math.max(1, (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth())
-}
-
 /** Décale une date ISO de n jours */
 export function addDays(iso: string, n: number) {
   const d = fromISO(iso)

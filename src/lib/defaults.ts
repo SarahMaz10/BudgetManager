@@ -2,7 +2,6 @@ export interface SuggestedCategory {
   name: string
   emoji: string
   on: boolean
-  savings?: boolean
 }
 
 // Les catégories cochées sont celles choisies dans le questionnaire
@@ -19,7 +18,7 @@ export const SUGGESTED: SuggestedCategory[] = [
   { name: 'Sorties et loisirs', emoji: '🎉', on: true },
   { name: 'Animaux', emoji: '🐾', on: true },
   { name: 'Imprévus', emoji: '🆘', on: true },
-  { name: 'Épargne', emoji: '🏦', on: true, savings: true },
+  { name: 'Épargne', emoji: '🏦', on: true },
   { name: 'Voiture', emoji: '🚗', on: false },
   { name: 'Restaurants', emoji: '🍽️', on: false },
   { name: 'Cafés et snacks', emoji: '☕', on: false },

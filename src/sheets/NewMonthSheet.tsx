@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { Check, Plus, X } from 'lucide-react'
 import { Sheet } from '../components/Sheet'
 import { Bar } from '../components/Bar'
-import { Chips, MoneyInput, NameWithEmoji, RowToggle } from '../components/ui'
+import { MoneyInput, NameWithEmoji, RowToggle } from '../components/ui'
 import { insertRow, insertRows, updateRow, useData } from '../lib/store'
 import { attempt, closeAllSheets, closeSheet, toast } from '../lib/ui'
-import { activeCategories, byPosition, byStartDesc, currentPeriod, incomesOf, summary } from '../lib/selectors'
+import { activeCategories, byStartDesc, currentPeriod, incomesOf, summary } from '../lib/selectors'
 import { defaultLabel, euros, eurosShort, parseEuros, toInput, todayISO } from '../lib/format'
 import { IncomeSourceChips } from './IncomesSheet'
 
@@ -33,7 +33,6 @@ export function NewMonthSheet() {
   const s = useData()
   const current = currentPeriod(s.periods)
   const closing = current ? summary(s, current) : null
-  const goals = s.goals.filter(g => !g.archived).sort(byPosition)
   const base = activeCategories(s)
 
   // Le dernier mois sert de rappel : ses montants et ses sources de revenu
@@ -43,7 +42,6 @@ export function NewMonthSheet() {
   const lastIncomes = previous ? incomesOf(s, previous.id) : []
 
   const [step, setStep] = useState(current ? 0 : 1)
-  const [goalId, setGoalId] = useState<string>(goals[0]?.id ?? '')
   const [incomes, setIncomes] = useState<IncomeDraft[]>(() => {
     const labels = [...new Set(lastIncomes.map(i => i.label))]
     return (labels.length ? labels : ['Salaire']).map(label => ({
@@ -109,19 +107,8 @@ export function NewMonthSheet() {
     setBusy(true)
     const finalLabel = label.trim() || defaultLabel(start)
     const ok = await attempt(async () => {
-      // 1. Clôture du mois en cours : le reste part dans l'objectif choisi
-      if (current && closing) {
-        if (closing.remaining > 0 && goalId) {
-          await insertRow('goal_moves', {
-            goal_id: goalId,
-            period_id: current.id,
-            amount: closing.remaining,
-            moved_on: todayISO(),
-            note: `Reste de ${current.label}`,
-          })
-        }
-        await updateRow('periods', current.id, { closed_at: new Date().toISOString() })
-      }
+      // 1. Clôture du mois en cours
+      if (current) await updateRow('periods', current.id, { closed_at: new Date().toISOString() })
 
       // 2. Les nouvelles catégories à garder deviennent des catégories de base
       const active = drafts.filter(d => d.on)
@@ -218,21 +205,8 @@ export function NewMonthSheet() {
               <strong className={closing.remaining >= 0 ? 'text-ok' : 'text-over'}>{euros(Math.abs(closing.remaining))}</strong>
             </div>
           </div>
-          {closing.remaining > 0 ? (
-            goals.length ? (
-              <>
-                <p className="label">Mettre {euros(closing.remaining)} de côté dans</p>
-                <Chips
-                  options={[...goals.map(g => ({ value: g.id, label: `${g.emoji} ${g.name}` })), { value: '', label: 'Ne rien mettre de côté' }]}
-                  value={goalId}
-                  onChange={setGoalId}
-                />
-              </>
-            ) : (
-              <p className="hint">Crée un objectif dans l’onglet Épargne pour y mettre ton reste de fin de mois.</p>
-            )
-          ) : (
-            <p className="hint">Pas de reste à mettre de côté ce mois-ci.</p>
+          {closing.remaining > 0 && (
+            <p className="hint">Ce reste n’est pas reporté tout seul. Pour t’en servir le mois prochain, ajoute-le à tes revenus à l’étape suivante, avec « Autre ».</p>
           )}
         </div>
       )}

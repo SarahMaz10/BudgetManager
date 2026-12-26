@@ -51,7 +51,6 @@ export async function repeatExpense(e: Expense) {
       spent_on: todayISO(),
       note: e.note,
       payment_method: e.payment_method,
-      goal_id: e.goal_id,
     })
   })
   if (ok && created) {

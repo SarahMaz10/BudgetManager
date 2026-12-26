@@ -7,7 +7,7 @@ import { LoadError, LockScreen, SetupMissing, SignedOut, Splash } from './screen
 import { Onboarding } from './screens/Onboarding'
 import { Home } from './screens/Home'
 import { Expenses } from './screens/Expenses'
-import { Savings } from './screens/Savings'
+import { Charts } from './screens/Charts'
 import { More } from './screens/More'
 import { TabBar, ToastHost } from './components/Chrome'
 import { SheetRouter } from './sheets/SheetRouter'
@@ -67,7 +67,7 @@ function Main() {
     <>
       <main className="app">
         {isDemo && <p className="demo-banner">Version de test · tes données restent sur cet appareil</p>}
-        {tab === 'home' ? <Home /> : tab === 'expenses' ? <Expenses /> : tab === 'savings' ? <Savings /> : <More />}
+        {tab === 'home' ? <Home /> : tab === 'expenses' ? <Expenses /> : tab === 'charts' ? <Charts /> : <More />}
       </main>
       <TabBar />
       <Sheets />

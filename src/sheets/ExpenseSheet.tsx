@@ -4,7 +4,7 @@ import { Sheet } from '../components/Sheet'
 import { Chips, ConfirmButton, MoneyInput, RowToggle, Tiles, type TileItem } from '../components/ui'
 import { deleteRow, insertRow, moveBudget, updateRow, useData } from '../lib/store'
 import { attempt, closeSheet, toast, type ExpensePreset } from '../lib/ui'
-import { byPosition, currentPeriod, leftOf, net, summary, UNALLOCATED } from '../lib/selectors'
+import { currentPeriod, leftOf, net, summary, UNALLOCATED } from '../lib/selectors'
 import { dayMonth, euros, eurosShort, parseEuros, toInput, todayISO } from '../lib/format'
 import { getPrefs, setPrefs } from '../lib/prefs'
 import { PAYMENT_METHODS } from '../lib/defaults'
@@ -41,12 +41,11 @@ function ExpenseForm({ period, editing, preset }: { period: Period; editing?: Ex
   const [note, setNote] = useState(editing?.note ?? preset?.note ?? '')
   const [method, setMethod] = useState(editing?.payment_method ?? preset?.method ?? prefs.lastMethod ?? 'Carte')
   const [details, setDetails] = useState(
-    Boolean(editing && (editing.note || editing.refund_amount || editing.spent_on !== todayISO())) || date !== todayISO(),
+    Boolean(editing && (editing.refund_amount || editing.spent_on !== todayISO())) || date !== todayISO(),
   )
   const [refundOn, setRefundOn] = useState(Boolean(editing?.refund_amount))
   const [refundAmount, setRefundAmount] = useState(toInput(editing?.refund_amount))
   const [refundFrom, setRefundFrom] = useState(editing?.refund_from ?? '')
-  const [goalId, setGoalId] = useState<string | null>(editing?.goal_id ?? null)
   const [step, setStep] = useState<'form' | 'over'>('form')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -54,9 +53,6 @@ function ExpenseForm({ period, editing, preset }: { period: Period; editing?: Ex
   const cents = parseEuros(amount) ?? 0
   const refundCents = refundOn ? Math.min(parseEuros(refundAmount) ?? cents, cents) : 0
   const budget = sum.budgets.find(b => b.id === budgetId)
-  const category = budget?.category_id ? s.categories.find(c => c.id === budget.category_id) : undefined
-  const isSavings = Boolean(category?.is_savings)
-  const goals = s.goals.filter(g => !g.archived).sort(byPosition)
 
   // Ce qui reste dans une catégorie, sans compter la dépense qu'on est en train de modifier
   const leftFor = (id: string) => {
@@ -84,7 +80,6 @@ function ExpenseForm({ period, editing, preset }: { period: Period; editing?: Ex
       spent_on: date,
       note: note.trim() || null,
       payment_method: method || null,
-      goal_id: isSavings ? goalId : null,
       refund_amount: refundOn ? refundCents || cents : null,
       refund_from: refundOn ? refundFrom.trim() || null : null,
       refunded_on: refundOn ? (editing?.refunded_on ?? null) : null,
@@ -185,6 +180,17 @@ function ExpenseForm({ period, editing, preset }: { period: Period; editing?: Ex
     >
       <MoneyInput big value={amount} onChange={v => { setAmount(v); setError('') }} autoFocus={!editing} />
 
+      <input
+        className="field"
+        aria-label="Description (facultatif)"
+        placeholder="Description (facultatif)"
+        enterKeyHint="done"
+        autoComplete="off"
+        value={note}
+        onChange={e => setNote(e.target.value)}
+        onKeyDown={e => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+
       <p className="label">Catégorie</p>
       {tiles.length ? (
         <Tiles items={tiles} value={budgetId} onPick={id => { setBudgetId(id); setError('') }} />
@@ -192,28 +198,13 @@ function ExpenseForm({ period, editing, preset }: { period: Period; editing?: Ex
         <p className="hint">Ajoute d’abord une catégorie à ce mois.</p>
       )}
 
-      {isSavings && goals.length > 0 && (
-        <>
-          <p className="label">Pour quel objectif ?</p>
-          <Chips
-            options={[{ value: '', label: 'Aucun' }, ...goals.map(g => ({ value: g.id, label: `${g.emoji} ${g.name}` }))]}
-            value={goalId ?? ''}
-            onChange={v => setGoalId(v || null)}
-          />
-        </>
-      )}
-
       <button type="button" className="disclose" onClick={() => setDetails(d => !d)} aria-expanded={details}>
-        Date, note, paiement, remboursement
+        Date, paiement, remboursement
         <ChevronDown size={16} className={details ? 'rot' : ''} />
       </button>
 
       {details && (
         <div className="stack">
-          <label className="field-label">
-            Note
-            <input className="field" value={note} onChange={e => setNote(e.target.value)} placeholder="ex. Courses de la semaine" />
-          </label>
           <label className="field-label">
             Date
             <input className="field" type="date" value={date} onChange={e => setDate(e.target.value || todayISO())} />

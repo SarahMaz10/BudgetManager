@@ -66,12 +66,6 @@ export function summary(s: Pick<DataState, 'budgets' | 'expenses' | 'incomes'>, 
 
 export const leftOf = (sum: Summary, b: Budget) => b.amount - (sum.spentMap.get(b.id) ?? 0)
 
-export function goalSaved(s: Pick<DataState, 'goal_moves' | 'expenses'>, goalId: string) {
-  const moves = s.goal_moves.filter(m => m.goal_id === goalId).reduce((a, m) => a + m.amount, 0)
-  const fromExpenses = s.expenses.filter(e => e.goal_id === goalId).reduce((a, e) => a + net(e), 0)
-  return moves + fromExpenses
-}
-
 export const pendingRefunds = (s: Pick<DataState, 'expenses'>) =>
   s.expenses.filter(e => e.refund_amount && !e.refunded_on)
 

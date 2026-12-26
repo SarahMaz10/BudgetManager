@@ -10,8 +10,7 @@ Ton budget du mois, rien qu’à toi. Une appli à installer sur l’écran d’
 - **Des catégories ponctuelles** pour un mois seulement (« Anniversaire maman »).
 - **L’ordre des catégories se change en les glissant** : pour le mois en cours avec « Ordre » sur l’accueil, pour les prochains mois dans Plus → Catégories de base.
 - Dépenses récurrentes ajoutées automatiquement, raccourcis en un tap, remboursements à suivre.
-- Objectifs d’épargne, avec le reste de fin de mois mis de côté.
-- **Trois graphiques** dans l’historique : la répartition par catégorie, le rythme des dépenses jour après jour (comparé au mois d’avant) et l’évolution mois par mois, au total ou pour une seule catégorie.
+- **Un onglet Graphiques** : la répartition par catégorie, le rythme des dépenses jour après jour (comparé au mois d’avant) et l’évolution mois par mois, au total ou pour une seule catégorie.
 - Historique des mois passés, export Excel et sauvegarde.
 - **Connexion avec ton nom et un code à 4–6 chiffres**, sans email. À chaque ouverture, Face ID se lance tout seul ; sinon, tu tapes ton code.
 - Plusieurs comptes possibles sur la même appli : chacun ne voit que ses données.
@@ -114,8 +113,8 @@ Stack : React 19, Vite, TypeScript, Zustand, Supabase (Postgres + Auth, sécurit
 api/keepalive.js        appel quotidien pour garder Supabase actif
 supabase/schema.sql     comptes (nom + code), tables, règles de sécurité, fonctions
 src/lib/                données (store Supabase), calculs, formats, Face ID, export
-src/screens/            Accueil, Dépenses, Épargne, Plus, connexion, premier lancement
-src/sheets/             panneaux : dépense, catégorie, nouveau mois, objectifs, réglages
+src/screens/            Accueil, Historique, Graphiques, Plus, connexion, premier lancement
+src/sheets/             panneaux : dépense, catégorie, nouveau mois, revenus, réglages
 src/components/         barre de progression, graphique, champs, onglets
 ```
 

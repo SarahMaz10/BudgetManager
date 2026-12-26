@@ -10,6 +10,7 @@ export interface Category {
   id: string
   name: string
   emoji: string
+  /** N'est plus utilisé (anciens objectifs d'épargne) */
   is_savings: boolean
   position: number
   archived: boolean
@@ -53,6 +54,7 @@ export interface Expense {
   spent_on: string
   note: string | null
   payment_method: string | null
+  /** N'est plus utilisé (anciens objectifs d'épargne) */
   goal_id: string | null
   recurring_id: string | null
   refund_amount: number | null
@@ -61,6 +63,7 @@ export interface Expense {
   created_at: string
 }
 
+/** Anciens objectifs d'épargne : on n'en crée plus, mais on garde ceux d'avant pour l'historique et la sauvegarde */
 export interface Goal {
   id: string
   name: string

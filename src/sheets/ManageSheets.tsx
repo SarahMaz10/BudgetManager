@@ -35,7 +35,6 @@ export function CategoriesSheet() {
             <span className="row-emoji">{c.emoji}</span>
             <span className="row-main">
               <span className="row-title">{c.name}</span>
-              {c.is_savings && <span className="row-sub">Catégorie épargne</span>}
             </span>
           </button>
         )}
@@ -74,12 +73,11 @@ function CategoryForm({ category }: { category?: Category }) {
   const count = useData(s => s.categories.length)
   const [emoji, setEmoji] = useState(category?.emoji ?? '🛍️')
   const [name, setName] = useState(category?.name ?? '')
-  const [isSavings, setIsSavings] = useState(category?.is_savings ?? false)
   const [busy, setBusy] = useState(false)
 
   async function save() {
     if (!name.trim()) return
-    const row = { name: name.trim(), emoji, is_savings: isSavings }
+    const row = { name: name.trim(), emoji }
     setBusy(true)
     const ok = await attempt(() => (category ? updateRow('categories', category.id, row) : insertRow('categories', { ...row, position: count })))
     setBusy(false)
@@ -109,12 +107,6 @@ function CategoryForm({ category }: { category?: Category }) {
       }
     >
       <NameWithEmoji emoji={emoji} name={name} onEmoji={setEmoji} onName={setName} placeholder="ex. Restaurants" />
-      <RowToggle
-        label="Catégorie épargne"
-        hint="Ses dépenses peuvent alimenter un objectif d’épargne."
-        checked={isSavings}
-        onChange={setIsSavings}
-      />
       {category && (
         <button type="button" className="btn btn-ghost" onClick={() => void toggleArchive()}>
           {category.archived ? 'La proposer de nouveau chaque mois' : 'Ne plus la proposer chaque mois'}

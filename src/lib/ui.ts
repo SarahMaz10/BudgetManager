@@ -16,7 +16,6 @@ export type Sheet =
   | { type: 'monthOrder' }
   | { type: 'newMonth' }
   | { type: 'incomes'; incomeId?: string }
-  | { type: 'goal'; goalId?: string }
   | { type: 'categories' }
   | { type: 'category'; categoryId?: string }
   | { type: 'recurringList' }
@@ -27,7 +26,7 @@ export type Sheet =
   | { type: 'changePin' }
   | { type: 'recoveryCode' }
 
-export type Tab = 'home' | 'expenses' | 'savings' | 'more'
+export type Tab = 'home' | 'expenses' | 'charts' | 'more'
 
 interface Toast {
   id: number
