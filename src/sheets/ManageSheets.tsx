@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Check, ChevronRight, Plus } from 'lucide-react'
+import { Check, ChevronRight, Plus } from 'lucide-react'
 import { Sheet } from '../components/Sheet'
+import { SortableList } from '../components/SortableList'
 import { Chips, ConfirmButton, MoneyInput, NameWithEmoji, RowToggle, Tiles } from '../components/ui'
 import { deleteRow, insertRow, updateRow, useData } from '../lib/store'
+import { reorderCategories } from '../lib/actions'
 import { attempt, closeSheet, openSheet, toast } from '../lib/ui'
 import { activeCategories, byPosition, pendingRefunds } from '../lib/selectors'
 import { dayMonth, euros, parseEuros, toInput, todayISO } from '../lib/format'
@@ -16,25 +18,6 @@ export function CategoriesSheet() {
   const active = activeCategories(s)
   const archived = s.categories.filter(c => c.archived).sort(byPosition)
 
-  // Échange la position de deux catégories voisines
-  async function swap(i: number, j: number) {
-    const a = active[i]
-    const b = active[j]
-    if (!a || !b) return
-    await attempt(async () => {
-      await updateRow('categories', a.id, { position: j })
-      await updateRow('categories', b.id, { position: i })
-    })
-  }
-
-  async function normalizeThenSwap(i: number, j: number) {
-    // les positions peuvent être en double : on les remet à plat avant d'échanger
-    if (active.some((c, k) => c.position !== k)) {
-      await attempt(() => Promise.all(active.map((c, k) => (c.position !== k ? updateRow('categories', c.id, { position: k }) : null))))
-    }
-    await swap(i, j)
-  }
-
   return (
     <Sheet
       title="Catégories de base"
@@ -46,27 +29,18 @@ export function CategoriesSheet() {
       }
     >
       <p className="hint">Elles sont proposées à chaque nouveau mois. Les changer ne modifie pas les mois passés.</p>
-      <div className="list">
-        {active.map((c, i) => (
-          <div className="list-row with-actions" key={c.id}>
-            <button type="button" className="row-hit" onClick={() => openSheet({ type: 'category', categoryId: c.id })}>
-              <span className="row-emoji">{c.emoji}</span>
-              <span className="row-main">
-                <span className="row-title">{c.name}</span>
-                {c.is_savings && <span className="row-sub">Catégorie épargne</span>}
-              </span>
-            </button>
-            <span className="row-actions">
-              <button type="button" className="icon-btn" disabled={i === 0} onClick={() => void normalizeThenSwap(i, i - 1)} aria-label={`Monter ${c.name}`}>
-                <ArrowUp size={16} />
-              </button>
-              <button type="button" className="icon-btn" disabled={i === active.length - 1} onClick={() => void normalizeThenSwap(i, i + 1)} aria-label={`Descendre ${c.name}`}>
-                <ArrowDown size={16} />
-              </button>
+      {active.length > 1 && <p className="hint">Glisse une catégorie plus haut ou plus bas pour changer l’ordre, sur l’accueil aussi.</p>}
+      <SortableList items={active} onReorder={ids => void attempt(() => reorderCategories(ids))}>
+        {c => (
+          <button type="button" className="row-hit" onClick={() => openSheet({ type: 'category', categoryId: c.id })}>
+            <span className="row-emoji">{c.emoji}</span>
+            <span className="row-main">
+              <span className="row-title">{c.name}</span>
+              {c.is_savings && <span className="row-sub">Catégorie épargne</span>}
             </span>
-          </div>
-        ))}
-      </div>
+          </button>
+        )}
+      </SortableList>
       {archived.length > 0 && (
         <>
           <h3 className="sub-title">Plus proposées</h3>

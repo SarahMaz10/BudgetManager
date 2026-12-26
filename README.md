@@ -10,7 +10,8 @@ Ton budget du mois, rien qu’à toi. Une appli à installer sur l’écran d’
 - **Des catégories ponctuelles** pour un mois seulement (« Anniversaire maman »).
 - Dépenses récurrentes ajoutées automatiquement, raccourcis en un tap, remboursements à suivre.
 - Objectifs d’épargne, avec le reste de fin de mois mis de côté.
-- Répartition des dépenses par catégorie, historique des mois passés, export Excel et sauvegarde.
+- **Trois graphiques** dans l’historique : la répartition par catégorie, le rythme des dépenses jour après jour (comparé au mois d’avant) et l’évolution mois par mois, au total ou pour une seule catégorie.
+- Historique des mois passés, export Excel et sauvegarde.
 - **Connexion avec ton nom et un code à 4–6 chiffres**, sans email. À chaque ouverture, Face ID se lance tout seul ; sinon, tu tapes ton code.
 - Plusieurs comptes possibles sur la même appli : chacun ne voit que ses données.
 

@@ -1,9 +1,9 @@
-// Actions rapides des lignes de l'historique (glisser vers la gauche)
-import { deleteRow, insertRow, moveBudget, useData } from './store'
+// Actions rapides : lignes de l'historique (glisser vers la gauche) et ordre des catégories
+import { deleteRow, insertRow, moveBudget, savePositions, useData } from './store'
 import { attempt, openSheet, toast } from './ui'
 import { currentPeriod, leftOf, summary } from './selectors'
 import { euros, todayISO } from './format'
-import type { Expense, GoalMove, Income, NewRow, Rows, Table, Transfer } from './types'
+import type { Budget, Expense, GoalMove, Income, NewRow, Rows, Table, Transfer } from './types'
 
 /** Supprime une ligne, avec "Annuler" dans le message pour la recréer */
 async function removeWithUndo<T extends Table>(table: T, row: Rows[T], text: string) {
@@ -81,4 +81,23 @@ export async function cancelTransfer(t: Transfer) {
     if (reverse) await deleteRow('transfers', reverse.id)
   })
   if (ok) toast(`${euros(t.amount)} remis dans ${from.emoji} ${from.name}`)
+}
+
+/**
+ * Range les catégories de base dans l'ordre donné, et celles du mois en cours de la même façon.
+ * Dans le mois, une catégorie ponctuelle garde sa place ; les mois passés ne bougent pas.
+ */
+export function reorderCategories(ids: string[]) {
+  const s = useData.getState()
+  const rank = new Map(ids.map((id, i) => [id, i]))
+  const period = currentPeriod(s.periods)
+  const month = period ? summary(s, period).budgets : []
+  const rankOf = (b: Budget) => (b.category_id ? rank.get(b.category_id) : undefined)
+  const sorted = month.filter(b => rankOf(b) !== undefined).sort((a, b) => (rankOf(a) ?? 0) - (rankOf(b) ?? 0))
+  let next = 0
+  const reordered = month.map(b => (rankOf(b) === undefined ? b : sorted[next++]))
+  return savePositions([
+    ...ids.map((id, position) => ({ table: 'categories' as const, id, position })),
+    ...reordered.map((b, position) => ({ table: 'budgets' as const, id: b.id, position })),
+  ])
 }

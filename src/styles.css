@@ -21,6 +21,8 @@
   --minus: #FF8A98;
   --violet: #7D80B8;
   --track: rgba(150, 175, 255, 0.09);
+  /* Graphiques : ce qui sert de comparaison, derrière la série en bleu */
+  --mark-dim: #6D7699;
   --r-lg: 24px;
   --r-md: 16px;
   --r-sm: 12px;
@@ -547,6 +549,17 @@ button.list-row:active:not(:disabled), .row-hit:active { background: var(--card-
 .badge-warn { background: rgba(245, 181, 71, 0.14); color: var(--warn); }
 .badge-ok { background: rgba(61, 213, 155, 0.14); color: var(--green); }
 
+/* Glisser une ligne pour changer l'ordre */
+.sortable { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sortable .list-row.with-actions { padding-right: 4px; }
+.grip { width: 44px; height: 44px; margin: -6px 0; flex: none; display: grid; place-items: center; border-radius: 12px; color: var(--muted); touch-action: none; cursor: grab; }
+.sortable.is-sorting { cursor: grabbing; }
+.sortable.is-sorting > .list-row { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sortable.is-sorting > .is-dragged { position: relative; z-index: 2; border-radius: 14px; background: #22305C; box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.75); transition: none; }
+.sortable.is-sorting > .is-dragged.is-settling { transition: transform 0.18s ease-out; }
+.sortable.is-sorting .row-hit:active { background: none; }
+.is-dragged .grip { color: var(--gold); }
+
 /* ---------- Barre d'onglets ---------- */
 
 .tabbar {
@@ -654,6 +667,8 @@ button.list-row:active:not(:disabled), .row-hit:active { background: var(--card-
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
+/* Sans ça, une longue liste est écrasée et coupée au lieu de faire défiler le panneau */
+.sheet-body > * { flex-shrink: 0; }
 .sheet-body:last-child { padding-bottom: calc(var(--safe-bottom) + 24px); }
 .sheet-foot { padding: 12px 20px calc(var(--safe-bottom) + 14px); border-top: 1px solid var(--line); background: var(--bg-raise); }
 .foot-stack { display: flex; flex-direction: column; gap: 6px; }
@@ -779,6 +794,51 @@ button.list-row:active:not(:disabled), .row-hit:active { background: var(--card-
   .donut-wrap { flex-direction: column; align-items: stretch; }
   .donut { align-self: center; }
 }
+
+/* Choix du graphique */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px; border-radius: 13px; background: var(--bg-raise); border: 1px solid var(--line); }
+.seg button { min-height: 38px; border-radius: 10px; font-size: 14px; font-weight: 600; text-align: center; color: var(--muted); transition: background 0.15s, color 0.15s; }
+.seg button.on { background: var(--card-hi); color: var(--ink); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 8px -2px rgba(0, 0, 0, 0.5); }
+
+/* Les valeurs lues sur un graphique, qui servent aussi de légende */
+.readout { display: flex; flex-direction: column; gap: 6px; }
+.readout-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.readout-values > div { min-width: 0; display: flex; flex-direction: column; }
+.readout-k { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.readout-k > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.readout-key { width: 14px; flex: none; border-top: 3px solid var(--blue); border-radius: 2px; }
+.readout-key.is-dim { border-color: var(--mark-dim); }
+.readout-key.is-dashed { border-top: 2px dashed var(--ink-soft); border-radius: 0; }
+.readout-v { font-family: var(--font-round); font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+.readout-note { margin: 0; min-height: 2.8em; font-size: 13px; line-height: 1.4; color: var(--ink-soft); }
+
+/* Rythme du mois */
+.pace { position: relative; height: 196px; border-radius: 8px; touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: crosshair; }
+.pace svg { display: block; overflow: visible; }
+.pace-grid { stroke: var(--line); stroke-width: 1; }
+.pace-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.pace-area { fill: var(--blue); opacity: 0.1; }
+.pace-line { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pace-line.is-dim { stroke: var(--mark-dim); }
+.pace-limit { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.pace-limit-label { fill: var(--ink-soft); font-size: 11.5px; font-weight: 600; stroke: var(--card); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.pace-cross { stroke: var(--line-strong); stroke-width: 1; }
+.pace-dot { fill: var(--blue); stroke: var(--card); stroke-width: 2; }
+.pace-dot.is-dim { fill: var(--mark-dim); }
+
+/* Évolution mois par mois */
+.chip-row { display: flex; gap: 6px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.chip-row::-webkit-scrollbar { display: none; }
+.chip-row .chip { flex: none; padding: 8px 12px; font-size: 13.5px; }
+.months { position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.month { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 10px; }
+.month-plot { width: 100%; height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; border-bottom: 1px solid var(--line-strong); }
+.month-v { position: relative; z-index: 2; padding: 0 3px; background: var(--card); font-size: 11.5px; font-weight: 600; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.month-bar { width: 24px; border-radius: 4px 4px 0 0; background: var(--mark-dim); transition: height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.15s; }
+.month-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--muted); }
+.month.on .month-bar { background: var(--blue); }
+.month.on .month-v, .month.on .month-name { color: var(--ink); }
+.months-avg { position: absolute; z-index: 1; left: 0; right: 0; height: 0; border-top: 1.5px dashed var(--ink-soft); pointer-events: none; }
 
 .search { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: var(--muted); }
 .search-clear { width: 30px; height: 30px; flex: none; display: grid; place-items: center; margin-right: -6px; border-radius: 50%; color: var(--muted); }

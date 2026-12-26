@@ -1,5 +1,6 @@
 import type { DataState } from './store'
 import type { Budget, Expense, Period } from './types'
+import { addDays, daysBetween, fold, fromISO, todayISO, toISO } from './format'
 
 /** Identifiant de la "catégorie" virtuelle : l'argent de la paie pas encore réparti */
 export const UNALLOCATED = '__non_reparti'
@@ -76,3 +77,36 @@ export const pendingRefunds = (s: Pick<DataState, 'expenses'>) =>
 
 export const activeCategories = (s: Pick<DataState, 'categories'>) =>
   s.categories.filter(c => !c.archived).sort(byPosition)
+
+/** Même catégorie d'un mois à l'autre ; une catégorie ponctuelle se reconnaît à son nom */
+export const catKey = (b: Budget | undefined) => b?.category_id ?? `nom:${fold(b?.name ?? '')}`
+
+export interface Pace {
+  /** Nombre de jours du mois : jusqu'à la paie suivante, ou un mois entier (estimé) s'il est en cours */
+  days: number
+  /** Total dépensé à la fin de chaque jour, jusqu'au dernier jour connu */
+  totals: number[]
+}
+
+/** Comment les dépenses d'un mois s'accumulent, jour après jour depuis la paie */
+export function pace(s: Pick<DataState, 'expenses' | 'periods'>, period: Period): Pace {
+  const sorted = [...s.periods].sort(byStartDesc)
+  const next = sorted[sorted.findIndex(p => p.id === period.id) - 1]
+  const today = todayISO()
+  const start = fromISO(period.start_date)
+  const monthLater = toISO(new Date(start.getFullYear(), start.getMonth() + 1, start.getDate()))
+  const end = next?.start_date ?? (period.closed_at ? toISO(new Date(period.closed_at)) : [monthLater, addDays(today, 1)].sort()[1])
+  const days = Math.max(1, daysBetween(period.start_date, end))
+
+  const perDay = new Array<number>(days).fill(0)
+  let last = period.closed_at ? days - 1 : Math.min(days - 1, Math.max(0, daysBetween(period.start_date, today)))
+  for (const e of s.expenses) {
+    if (e.period_id !== period.id) continue
+    // Une dépense datée hors du mois compte au premier ou au dernier jour
+    const day = Math.min(days - 1, Math.max(0, daysBetween(period.start_date, e.spent_on)))
+    perDay[day] += net(e)
+    last = Math.max(last, day)
+  }
+  let sum = 0
+  return { days, totals: perDay.slice(0, last + 1).map(v => (sum += v)) }
+}

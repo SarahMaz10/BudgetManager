@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronLeft, ChevronRight, Funnel, Plus, Search, X } from 'lucide-react'
-import { Donut } from '../components/Donut'
+import { ArrowDown, ArrowLeftRight, ArrowUp, Funnel, Plus, Search, X } from 'lucide-react'
 import { ExpenseRow } from '../components/ExpenseRow'
 import { GoalMoveRow, IncomeRow, TransferRow } from '../components/HistoryRows'
+import { Insights } from '../components/Insights'
 import { WeekStrip } from '../components/WeekStrip'
 import { Amount, MethodIcon } from '../components/ui'
 import { useData } from '../lib/store'
 import { openSheet, useUi } from '../lib/ui'
-import { byStartDesc, COLORS, currentPeriod, net, summary } from '../lib/selectors'
-import { dayTitle, eurosShort, toInput, toISO, todayISO, weekStart } from '../lib/format'
+import { byStartDesc, catKey, currentPeriod, net } from '../lib/selectors'
+import { dayTitle, fold, toInput, toISO, todayISO, weekStart } from '../lib/format'
 import { PAYMENT_METHODS } from '../lib/defaults'
-import type { Budget, Expense, GoalMove, Income, Period, Transfer } from '../lib/types'
+import type { Budget, Expense, GoalMove, Income, Transfer } from '../lib/types'
 
 type Kind = 'expense' | 'income' | 'move'
 
@@ -36,12 +36,6 @@ type Item = {
 )
 
 const DAYS_PER_PAGE = 30
-
-/** Minuscules et sans accents, pour que "epargne" trouve "Épargne" */
-const fold = (s: string) => s.toLocaleLowerCase('fr').normalize('NFD').replace(/[̀-ͯ]/g, '')
-
-/** Même catégorie d'un mois à l'autre ; une catégorie ponctuelle se reconnaît à son nom */
-const catKey = (b: Budget | undefined) => b?.category_id ?? `nom:${fold(b?.name ?? '')}`
 
 export function Expenses() {
   const s = useData()
@@ -148,7 +142,7 @@ export function Expenses() {
     <>
       <Head />
 
-      {periods.length > 0 && <Breakdown periods={periods} />}
+      {periods.length > 0 && <Insights periods={periods} />}
 
       <WeekStrip start={week} onWeek={pickWeek} selected={day} onSelect={setDay} marked={marked} />
 
@@ -325,64 +319,6 @@ function Head() {
         <h1 className="page-title">Historique</h1>
       </div>
     </header>
-  )
-}
-
-/** Le graphique de répartition d'un mois, avec des flèches pour passer d'un mois à l'autre */
-function Breakdown({ periods }: { periods: Period[] }) {
-  const s = useData()
-  const [index, setIndex] = useState(0)
-  const at = Math.min(index, periods.length - 1)
-  const period = periods[at]
-
-  const sum = summary(s, period)
-  const parts = sum.budgets
-    .map((b, i) => ({ key: b.id, value: Math.max(0, sum.spentMap.get(b.id) ?? 0), color: COLORS[i % COLORS.length], budget: b }))
-    .filter(p => p.value > 0)
-    .sort((a, b) => b.value - a.value)
-  const total = parts.reduce((a, p) => a + p.value, 0)
-
-  return (
-    <section className="card">
-      <div className="card-top">
-        <h2 className="block-title">Répartition</h2>
-        <div className="pager">
-          {periods.length > 1 && (
-            <button type="button" className="icon-btn" aria-label="Mois précédent" disabled={at >= periods.length - 1} onClick={() => setIndex(at + 1)}>
-              <ChevronLeft size={16} />
-            </button>
-          )}
-          <span className="pager-label">{period.label}</span>
-          {periods.length > 1 && (
-            <button type="button" className="icon-btn" aria-label="Mois suivant" disabled={at === 0} onClick={() => setIndex(at - 1)}>
-              <ChevronRight size={16} />
-            </button>
-          )}
-        </div>
-      </div>
-      {parts.length ? (
-        <div className="donut-wrap">
-          <Donut parts={parts}>
-            <span className="donut-k">Dépensé</span>
-            <span className="donut-v">{eurosShort(total)}</span>
-          </Donut>
-          <ul className="legend">
-            {parts.map(p => (
-              <li key={p.key}>
-                <span className="legend-dot" style={{ background: p.color }} />
-                <span className="legend-name">
-                  {p.budget.emoji} {p.budget.name}
-                </span>
-                <span className="legend-v">{eurosShort(p.value)}</span>
-                <span className="legend-pct">{Math.round((p.value / total) * 100)} %</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <p className="hint">Pas encore de dépense ce mois-là.</p>
-      )}
-    </section>
   )
 }
 

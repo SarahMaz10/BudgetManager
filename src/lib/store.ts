@@ -87,6 +87,48 @@ export async function updateRow<T extends Table>(table: T, id: string, patch: Ne
   return row
 }
 
+export interface Move {
+  table: 'categories' | 'budgets'
+  id: string
+  position: number
+}
+
+let saving: Promise<unknown> = Promise.resolve()
+let orderVersion = 0
+
+const applyMoves = (moves: Move[]) => {
+  const to = new Map(moves.map(m => [m.id, m.position]))
+  const place = <R extends { id: string; position: number }>(rows: R[]) =>
+    rows.map(r => (to.has(r.id) ? { ...r, position: to.get(r.id) as number } : r))
+  useData.setState(s => ({ categories: place(s.categories), budgets: place(s.budgets) }))
+}
+
+/** Change l'ordre tout de suite à l'écran, puis l'enregistre ; en cas d'échec, remet l'ordre d'avant */
+export function savePositions(moves: Move[]): Promise<void> {
+  const s = useData.getState()
+  const before = moves.map(m => ({ ...m, position: s[m.table].find(r => r.id === m.id)?.position ?? m.position }))
+  const changed = moves.filter((m, i) => m.position !== before[i].position)
+  const version = orderVersion
+  applyMoves(changed)
+  // Un enregistrement à la fois, pour que deux glissements rapprochés arrivent dans l'ordre
+  const run = saving.then(async () => {
+    if (version !== orderVersion) return // un enregistrement précédent a échoué : tout a été remis en place
+    const results = await Promise.allSettled(changed.map(m => backend.update(m.table, m.id, { position: m.position })))
+    const failed = results.find(r => r.status === 'rejected')
+    if (!failed) return
+    orderVersion++
+    applyMoves(before)
+    // Une partie a pu passer : on reprend l'ordre de la base si elle répond
+    await Promise.all([fetchAll('categories'), fetchAll('budgets')]).then(
+      ([categories, budgets]) => useData.setState({ categories, budgets }),
+      () => undefined,
+    )
+    throw failed.reason
+  })
+  saving = run.catch(() => undefined)
+  return run
+}
+
 export async function deleteRow(table: Table, id: string) {
   await backend.remove(table, id)
   // Reproduit localement les "on delete cascade / set null" du schéma
